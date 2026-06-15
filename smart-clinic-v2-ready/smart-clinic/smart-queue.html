@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>نظام الطابور الذكي — عيادة النيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN SYSTEM
+   Aesthetic: Deep Clinical Dark + Electric Teal
+   Vibe: Trust + Calm + Modern Hospital
+   ═══════════════════════════════════════════════════ */
+:root {
+  /* Core palette */
+  --ink:        #080f14;
+  --ink2:       #0d1a22;
+  --ink3:       #122030;
+  --teal:       #00b8a9;
+  --teal2:      #00d4c2;
+  --teal3:      #00ede0;
+  --teal-dim:   rgba(0,184,169,.12);
+  --teal-glow:  rgba(0,184,169,.35);
+  --amber:      #ffb347;
+  --amber-dim:  rgba(255,179,71,.12);
+  --green:      #00d68f;
+  --green-dim:  rgba(0,214,143,.12);
+  --red:        #ff5e5e;
+  --red-dim:    rgba(255,94,94,.12);
+  --white:      #ffffff;
+  --white90:    rgba(255,255,255,.9);
+  --white60:    rgba(255,255,255,.6);
+  --white30:    rgba(255,255,255,.3);
+  --white10:    rgba(255,255,255,.1);
+  --white05:    rgba(255,255,255,.05);
+  /* Surfaces */
+  --card:       rgba(255,255,255,.04);
+  --card-hover: rgba(255,255,255,.07);
+  --border:     rgba(255,255,255,.08);
+  --border2:    rgba(0,184,169,.25);
+  /* Typography */
+  --font:       'Tajawal', 'Cairo', sans-serif;
+  /* Radii */
+  --r:   18px;
+  --r2:  12px;
+  --r3:  8px;
+  /* Shadows */
+  --glow-teal: 0 0 40px rgba(0,184,169,.3);
+  --glow-sm:   0 0 20px rgba(0,184,169,.2);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { font-size: 16px; }
+
+body {
+  font-family: var(--font);
+  background: var(--ink);
+  color: var(--white);
+  min-height: 100vh;
+  direction: rtl;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle noise texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── DEMO NAV ── */
+.demo-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9990;
+  background: rgba(8,15,20,.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-nav-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--white30);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav-tabs { display: flex; gap: 6px; flex: 1; justify-content: center; }
+.nav-tab {
+  padding: 7px 16px;
+  border-radius: 30px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--white30);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .25s;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+.nav-tab.on {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--ink);
+  box-shadow: var(--glow-sm);
+}
+.nav-tab:hover:not(.on) { border-color: var(--teal); color: var(--teal); }
+
+/* ── PAGE SHELL ── */
+.page {
+  display: none;
+  min-height: 100vh;
+  padding-top: 54px;
+}
+.page.on { display: block; }
+
+
+/* ═══════════════════════════════════════════════════
+   📱  PATIENT PAGE
+   ═══════════════════════════════════════════════════ */
+.patient-page { background: var(--ink); }
+
+/* Stage A: Pre-book landing */
+#stageHome {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 54px);
+}
+
+.hero-strip {
+  position: relative;
+  padding: 32px 20px 100px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--ink2) 0%, var(--ink3) 60%, #0a2a2a 100%);
+}
+/* Animated ring */
+.hero-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  animation: expand 4s ease-out infinite;
+}
+.hero-ring:nth-child(1) { width:300px;height:300px; top:-100px;left:-80px; animation-delay:0s; }
+.hero-ring:nth-child(2) { width:500px;height:500px; top:-200px;left:-180px; animation-delay:1.3s; opacity:.5; }
+.hero-ring:nth-child(3) { width:700px;height:700px; top:-300px;left:-280px; animation-delay:2.6s; opacity:.25; }
+@keyframes expand {
+  0%   { opacity:.6; transform: scale(.9); }
+  100% { opacity:0;  transform: scale(1.1); }
+}
+
+/* Curved bottom */
+.hero-strip::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0;
+  height: 70px;
+  background: var(--ink);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+.clinic-topbar {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 28px;
+}
+.clinic-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white05);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 8px 16px 8px 8px;
+}
+.clinic-pill-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--teal), var(--amber));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.clinic-pill-name { font-size: 13px; font-weight: 800; color: var(--white90); }
+.clinic-pill-sub  { font-size: 10.5px; color: var(--white30); margin-top: 1px; }
+
+.live-pill {
+  margin-right: auto;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(0,214,143,.1);
+  border: 1px solid rgba(0,214,143,.3);
+  color: var(--green);
+  font-size: 11px; font-weight: 800;
+  padding: 6px 13px;
+  border-radius: 30px;
+  letter-spacing: .5px;
+}
+.pulse-dot {
+  width: 7px; height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pdot 1.6s ease-in-out infinite;
+}
+@keyframes pdot {
+  0%,100% { transform: scale(1); opacity:1; }
+  50%      { transform: scale(1.5); opacity:.5; }
+}
+
+/* BIG number hero */
+.hero-num-block {
+  position: relative; z-index: 2;
+  text-align: center;
+  padding: 10px 0 0;
+}
+.hero-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 2.5px;
+  color: var(--white30); text-transform: uppercase; margin-bottom: 8px;
+}
+.hero-big-num {
+  font-size: 88px; font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--teal3), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px var(--teal-glow));
+  transition: all .5s;
+}
+.hero-sub {
+  font-size: 14px; color: var(--white60); margin-top: 6px;
+}
+.hero-sub strong { color: var(--amber); font-weight: 800; }
+
+/* ETA pill */
+.eta-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(255,179,71,.3);
+  color: var(--amber);
+  font-size: 12px; font-weight: 700;
+  padding: 7px 16px; border-radius: 30px;
+  margin-top: 12px;
+}
+
+/* Content area below hero */
+.pat-content {
+  padding: 0 16px 32px;
+  margin-top: -20px;
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 14px;
+}
+
+/* Glass card */
+.g-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+.g-card-inner { padding: 18px 20px; }
+
+/* Status banner */
+.status-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 18px;
+  border-radius: var(--r);
+  border: 1.5px solid;
+}
+.status-banner.wait  { background: var(--amber-dim); border-color: rgba(255,179,71,.3); }
+.status-banner.near  { background: var(--teal-dim);  border-color: var(--border2); }
+.status-banner.now   { background: var(--green-dim); border-color: rgba(0,214,143,.4); }
+.status-banner .s-icon { font-size: 30px; flex-shrink: 0; }
+.status-banner h4 { font-size: 14px; font-weight: 800; }
+.status-banner p  { font-size: 12.5px; color: var(--white60); margin-top: 3px; }
+
+/* Buttons */
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 15px 20px;
+  border-radius: var(--r2);
+  border: none;
+  font-family: var(--font);
+  font-size: 14px; font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  width: 100%;
+  letter-spacing: .2px;
+}
+.btn-teal {
+  background: linear-gradient(135deg, var(--teal), #009e92);
+  color: var(--ink);
+  box-shadow: 0 6px 24px var(--teal-glow);
+}
+.btn-teal:hover { box-shadow: 0 8px 36px rgba(0,184,169,.5); transform: translateY(-1px); }
+.btn-outline {
+  background: var(--white05);
+  border: 1.5px solid var(--border);
+  color: var(--white60);
+}
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-dim); }
+.btn-danger {
+  background: var(--red-dim);
+  border: 1.5px solid rgba(255,94,94,.3);
+  color: var(--red);
+}
+.btn-sm { padding: 10px 16px; font-size: 13px; }
+.btn:active { transform: scale(.97); }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Form */
+.f-group { margin-bottom: 14px; }
+.f-label {
+  display: block;
+  font-size: 11.5px; font-weight: 700; color: var(--white60);
+  letter-spacing: .5px; margin-bottom: 7px;
+  text-transform: uppercase;
+}
+.f-input {
+  width: 100%;
+  background: var(--white05);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r3);
+  padding: 12px 15px;
+  color: var(--white90);
+  font-family: var(--font);
+  font-size: 14px;
+  direction: rtl;
+  transition: all .2s;
+}
+.f-input:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: rgba(0,184,169,.06);
+  box-shadow: 0 0 0 3px rgba(0,184,169,.12);
+}
+.f-input::placeholder { color: var(--white30); }
+
+/* Doctor cards */
+.doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.doc-card {
+  background: var(--white05);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px 12px;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s;
+}
+.doc-card:hover  { border-color: var(--teal); background: var(--teal-dim); }
+.doc-card.on     { border-color: var(--teal); background: var(--teal-dim); box-shadow: 0 0 0 2px rgba(0,184,169,.3); }
+.doc-card .d-em  { font-size: 26px; margin-bottom: 6px; }
+.doc-card .d-name{ font-size: 12px; font-weight: 800; color: var(--white90); }
+.doc-card .d-spec{ font-size: 10.5px; color: var(--white30); margin-top: 2px; }
+.doc-card .d-wait{
+  display: inline-block;
+  font-size: 10.5px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px; margin-top: 7px;
+}
+.d-wait.green { background: var(--green-dim); color: var(--green); }
+.d-wait.amber { background: var(--amber-dim); color: var(--amber); }
+
+/* Time slots */
+.slot-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.slot {
+  background: var(--white05);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r3);
+  padding: 9px 4px;
+  text-align: center;
+  font-size: 12.5px; font-weight: 700;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--white60);
+}
+.slot:hover:not(.taken) { border-color: var(--teal); color: var(--teal); background: var(--teal-dim); }
+.slot.on    { background: var(--teal); border-color: var(--teal); color: var(--ink); box-shadow: var(--glow-sm); }
+.slot.taken { opacity:.3; cursor: not-allowed; }
+
+/* Steps bar */
+.steps-bar { display: flex; gap: 6px; margin-bottom: 16px; }
+.s-step { flex:1; height: 3px; border-radius: 3px; background: var(--white10); transition: background .3s; }
+.s-step.done   { background: var(--teal); }
+.s-step.active { background: rgba(0,184,169,.5); }
+
+/* ─ TICKET CARD ─ */
+.ticket {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 48px rgba(0,0,0,.4), var(--glow-sm);
+  border: 1px solid var(--border2);
+}
+.ticket-head {
+  background: linear-gradient(135deg, #0a2d2d, #0d3d3d);
+  padding: 22px 20px;
+  display: flex; align-items: center; gap: 16px;
+  border-bottom: 1px solid var(--border2);
+  position: relative; overflow: hidden;
+}
+.ticket-head::before {
+  content: '';
+  position: absolute; top:-40px; right:-40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, var(--teal-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+.ticket-big-num {
+  font-size: 64px; font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--teal3), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 16px var(--teal-glow));
+}
+.ticket-meta { flex: 1; }
+.ticket-meta .t-label { font-size: 10.5px; color: var(--white30); letter-spacing: 1px; text-transform: uppercase; }
+.ticket-meta .t-name  { font-size: 18px; font-weight: 800; color: var(--white90); margin-top: 3px; }
+.ticket-meta .t-doc   {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--teal-dim); border: 1px solid var(--border2);
+  color: var(--teal2); font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 20px; margin-top: 8px;
+}
+/* QR code visual */
+.qr-block {
+  width: 62px; height: 62px;
+  background: var(--white);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  padding: 6px;
+}
+.qr-block svg { width: 100%; height: 100%; }
+
+.ticket-stats {
+  display: grid; grid-template-columns: 1fr 1px 1fr 1px 1fr;
+  padding: 0;
+  background: var(--card);
+}
+.ticket-stat {
+  padding: 15px 10px;
+  text-align: center;
+}
+.t-divider { background: var(--border); }
+.ticket-stat .ts-val { font-size: 22px; font-weight: 900; color: var(--teal2); display: block; }
+.ticket-stat .ts-lbl { font-size: 10.5px; color: var(--white30); margin-top: 3px; letter-spacing: .3px; }
+
+/* Progress track */
+.progress-track { position: relative; padding: 14px 0 8px; }
+.pt-line {
+  display: flex; justify-content: space-between; align-items: center;
+  position: relative;
+}
+.pt-line::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 4%; right: 4%;
+  height: 2px;
+  background: var(--white10);
+  transform: translateY(-50%);
+}
+.pt-fill {
+  position: absolute;
+  top: 50%; left: 4%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--teal), var(--teal2));
+  transform: translateY(-50%);
+  border-radius: 2px;
+  transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 0 8px var(--teal-glow);
+}
+.pt-node {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  border: 2px solid var(--border);
+  background: var(--ink2);
+  z-index: 2; position: relative;
+  transition: all .4s;
+  flex-shrink: 0;
+}
+.pt-node.done   { background: var(--teal); border-color: var(--teal); color: var(--ink); font-size:12px; }
+.pt-node.active {
+  background: var(--ink2); border-color: var(--teal);
+  color: var(--teal); font-size: 11px;
+  box-shadow: 0 0 0 5px rgba(0,184,169,.15), var(--glow-sm);
+  animation: node-beat 2s infinite;
+}
+@keyframes node-beat {
+  0%,100% { box-shadow: 0 0 0 5px rgba(0,184,169,.15); }
+  50%      { box-shadow: 0 0 0 10px rgba(0,184,169,.05), var(--glow-sm); }
+}
+.pt-labels { display: flex; justify-content: space-between; margin-top: 7px; }
+.pt-labels span { font-size: 9.5px; color: var(--white30); text-align: center; width: 34px; }
+
+/* Section header inside card */
+.g-card-head {
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.g-card-head h4 { font-size: 13.5px; font-weight: 800; }
+.g-card-head span { font-size: 11.5px; color: var(--white30); }
+
+
+/* ═══════════════════════════════════════════════════
+   🖥️  WAITING ROOM DISPLAY PAGE
+   ═══════════════════════════════════════════════════ */
+.display-page {
+  background: var(--ink);
+  min-height: calc(100vh - 54px);
+  display: flex;
+  flex-direction: column;
+}
+
+.disp-header {
+  background: linear-gradient(90deg, var(--ink2), var(--ink3));
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+.disp-brand { display: flex; align-items: center; gap: 14px; }
+.disp-brand-icon {
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, var(--teal), var(--amber));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 20px rgba(0,184,169,.3);
+}
+.disp-brand h1 { font-size: 20px; font-weight: 900; }
+.disp-brand p  { font-size: 11.5px; color: var(--white30); margin-top: 2px; }
+.disp-clock { text-align: left; }
+.disp-time  { font-size: 38px; font-weight: 900; line-height: 1; color: var(--white90); font-variant-numeric: tabular-nums; }
+.disp-date  { font-size: 12px; color: var(--white30); margin-top: 4px; }
+
+/* MAIN serving area */
+.disp-main {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  padding: 24px 32px 16px;
+  flex-shrink: 0;
+}
+.disp-now {
+  background: linear-gradient(145deg, #0a2a2a, #081e1e);
+  border: 1px solid var(--border2);
+  border-radius: 22px;
+  padding: 28px 32px;
+  position: relative; overflow: hidden;
+}
+.disp-now::before {
+  content: '';
+  position: absolute; top:-60px; right:-60px;
+  width: 260px; height: 260px;
+  background: radial-gradient(circle, rgba(0,184,169,.15) 0%, transparent 70%);
+}
+.disp-section-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--teal);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+}
+.disp-section-label::after { content:''; flex:1; height:1px; background: var(--border2); }
+.disp-current-num {
+  font-size: 110px; font-weight: 900; line-height: 1;
+  background: linear-gradient(160deg, #fff 20%, var(--teal3) 80%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 40px var(--teal-glow));
+  transition: all .4s;
+}
+.disp-current-name { font-size: 22px; font-weight: 700; color: var(--white90); margin-top: 6px; }
+.disp-room {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--teal-dim); border: 1px solid var(--border2);
+  color: var(--teal2); font-size: 12px; font-weight: 700;
+  padding: 6px 16px; border-radius: 30px; margin-top: 12px;
+}
+
+.disp-side { display: flex; flex-direction: column; gap: 14px; }
+.disp-side-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 20px;
+  flex: 1;
+}
+.disp-side-card .s-label { font-size: 10px; color: var(--white30); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+.disp-side-card .s-num   { font-size: 44px; font-weight: 900; color: var(--white60); line-height: 1; }
+.disp-side-card .s-name  { font-size: 13px; color: var(--white30); margin-top: 5px; }
+.disp-side-card.highlight .s-num { color: var(--amber); }
+
+/* Queue chips grid */
+.disp-queue { padding: 0 32px 12px; flex: 1; }
+.dq-title {
+  font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--white30);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.dq-title::after { content:''; flex:1; height:1px; background: var(--border); }
+.dq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 9px;
+}
+.dq-chip {
+  background: var(--white05);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  display: flex; align-items: center; gap: 9px;
+  transition: all .4s;
+}
+.dq-chip.soon {
+  background: var(--amber-dim);
+  border-color: rgba(255,179,71,.25);
+}
+.dq-n { font-size: 19px; font-weight: 900; color: var(--white60); min-width: 28px; }
+.dq-chip.soon .dq-n { color: var(--amber); }
+.dq-info .dq-name { font-size: 11.5px; color: var(--white30); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+.dq-info .dq-t    { font-size: 10px; color: var(--white30); opacity:.6; margin-top: 2px; }
+
+/* Ticker */
+.disp-ticker {
+  background: rgba(0,0,0,.4);
+  border-top: 1px solid var(--border);
+  padding: 10px 32px;
+  display: flex; align-items: center; gap: 14px;
+  flex-shrink: 0;
+}
+.ticker-tag {
+  background: var(--teal);
+  color: var(--ink);
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ticker-overflow { overflow: hidden; flex: 1; }
+.ticker-inner {
+  display: flex; gap: 80px;
+  white-space: nowrap;
+  animation: scroll-left 30s linear infinite;
+}
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.ticker-msg { font-size: 13px; color: var(--white30); }
+
+
+/* ═══════════════════════════════════════════════════
+   💁  RECEPTION PANEL PAGE
+   ═══════════════════════════════════════════════════ */
+.reception-page {
+  background: var(--ink);
+  min-height: calc(100vh - 54px);
+}
+.rec-topbar {
+  background: var(--ink2);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.rec-topbar h2 { font-size: 16px; font-weight: 900; }
+.rec-topbar p  { font-size: 11.5px; color: var(--white30); margin-top: 2px; }
+.badge-count {
+  background: var(--teal);
+  color: var(--ink);
+  font-size: 12px; font-weight: 800;
+  padding: 5px 14px;
+  border-radius: 30px;
+}
+
+.rec-body { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+/* KPI strip */
+.kpi-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 14px 12px;
+  text-align: center;
+}
+.kpi-v { font-size: 28px; font-weight: 900; color: var(--teal2); }
+.kpi-l { font-size: 10.5px; color: var(--white30); margin-top: 3px; }
+
+/* Action buttons */
+.action-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.a-btn {
+  padding: 16px;
+  border-radius: var(--r2);
+  border: none;
+  font-family: var(--font);
+  font-size: 13px; font-weight: 700;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all .2s;
+  letter-spacing: .2px;
+}
+.a-btn.call {
+  background: linear-gradient(135deg, var(--teal), #009e92);
+  color: var(--ink);
+  grid-column: 1/-1;
+  padding: 18px;
+  font-size: 15px;
+  box-shadow: 0 6px 28px var(--teal-glow);
+}
+.a-btn.call:hover { box-shadow: 0 8px 40px rgba(0,184,169,.55); transform: translateY(-1px); }
+.a-btn.skip   { background: var(--amber-dim); border: 1.5px solid rgba(255,179,71,.3); color: var(--amber); }
+.a-btn.noshow { background: var(--red-dim);   border: 1.5px solid rgba(255,94,94,.3);  color: var(--red); }
+.a-btn:active { transform: scale(.97); }
+
+/* Queue table */
+.q-table-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.q-table-head {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.q-table-head h4 { font-size: 13.5px; font-weight: 800; }
+.add-walkin {
+  background: var(--teal);
+  color: var(--ink);
+  border: none; font-family: var(--font);
+  font-size: 12px; font-weight: 700;
+  padding: 7px 15px; border-radius: 8px; cursor: pointer;
+  transition: all .2s;
+}
+.add-walkin:hover { box-shadow: var(--glow-sm); }
+
+table.qt { width:100%; border-collapse: collapse; }
+.qt th {
+  padding: 10px 14px; text-align: right;
+  font-size: 11px; font-weight: 700; color: var(--white30);
+  letter-spacing: .5px; text-transform: uppercase;
+  background: rgba(255,255,255,.02);
+}
+.qt td {
+  padding: 12px 14px; font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.qt tbody tr:last-child td { border-bottom: none; }
+.qt tbody tr:hover { background: var(--white05); }
+.qt tbody tr.cur-row { background: rgba(0,184,169,.05); }
+
+.pos-badge {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+}
+.pos-1 { background: linear-gradient(135deg, var(--teal), var(--teal2)); color: var(--ink); }
+.pos-2 { background: var(--amber-dim); color: var(--amber); }
+.pos-n { background: var(--white05); color: var(--white30); }
+
+.i-btn {
+  padding: 5px 11px; border-radius: 6px; border: none;
+  font-family: var(--font); font-size: 11.5px; font-weight: 700;
+  cursor: pointer; transition: all .15s;
+}
+.i-done { background: var(--green-dim); color: var(--green); }
+.i-skip { background: var(--amber-dim); color: var(--amber); }
+
+.status-dot {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 700;
+}
+.sdot { width:7px;height:7px;border-radius:50%; }
+.sdot-green  { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.sdot-amber  { background: var(--amber); }
+.sdot-muted  { background: var(--white30); }
+
+/* ─ TOAST ─ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--ink2);
+  border: 1px solid var(--border);
+  color: var(--white90);
+  padding: 13px 24px;
+  border-radius: 50px;
+  font-size: 13.5px; font-weight: 700;
+  box-shadow: 0 8px 40px rgba(0,0,0,.5);
+  display: flex; align-items: center; gap: 9px;
+  z-index: 9999;
+  transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+  white-space: nowrap; max-width: 90vw;
+  backdrop-filter: blur(20px);
+}
+.toast.on { transform: translateX(-50%) translateY(0); }
+.toast.teal  { background: linear-gradient(135deg, #054040, #073535); border-color: var(--border2); }
+.toast.gold  { background: linear-gradient(135deg, #3a2800, #2d2000); border-color: rgba(255,179,71,.3); }
+.toast.good  { background: linear-gradient(135deg, #004d31, #003d27); border-color: rgba(0,214,143,.3); }
+
+/* ─ RING SCREEN ─ */
+.ring-screen {
+  position: fixed; inset: 0;
+  background: rgba(0, 70, 60, .97);
+  backdrop-filter: blur(20px);
+  z-index: 9998;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+}
+.ring-screen.on { display: flex; }
+.ring-icon { font-size: 60px; margin-bottom: 12px; animation: ring-shake 1s ease-in-out infinite; }
+@keyframes ring-shake {
+  0%,100%{ transform: rotate(-8deg); }
+  50%    { transform: rotate(8deg); }
+}
+.ring-num {
+  font-size: 128px; font-weight: 900; line-height: 1;
+  background: linear-gradient(135deg, #fff, var(--teal3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: ring-glow 1.2s ease-in-out infinite alternate;
+}
+@keyframes ring-glow {
+  from { filter: drop-shadow(0 0 20px rgba(0,237,224,.4)); }
+  to   { filter: drop-shadow(0 0 60px rgba(0,237,224,.8)); }
+}
+.ring-msg { font-size: 26px; font-weight: 800; color: rgba(255,255,255,.85); margin-top: 12px; }
+.ring-sub { font-size: 15px; color: rgba(255,255,255,.4); margin-top: 8px; }
+.ring-close {
+  margin-top: 36px;
+  padding: 15px 48px;
+  border-radius: 50px;
+  border: 2px solid rgba(255,255,255,.25);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  font-family: var(--font); font-size: 16px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.ring-close:hover { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.5); }
+
+/* Animations */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.au { animation: fade-up .45s ease forwards; }
+.au1 { animation-delay: .05s; opacity: 0; }
+.au2 { animation-delay: .12s; opacity: 0; }
+.au3 { animation-delay: .20s; opacity: 0; }
+.au4 { animation-delay: .28s; opacity: 0; }
+.au5 { animation-delay: .36s; opacity: 0; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .disp-main { grid-template-columns: 1fr; }
+  .disp-side { flex-direction: row; }
+  .disp-current-num { font-size: 80px; }
+  .kpi-strip { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ── DEMO NAVIGATION ── -->
+<div class="demo-nav">
+  <span class="demo-nav-label">عرض</span>
+  <div class="nav-tabs">
+    <button class="nav-tab on"  onclick="showPage('patient',this)">📱 المريض</button>
+    <button class="nav-tab"     onclick="showPage('display',this)">🖥️ شاشة الانتظار</button>
+    <button class="nav-tab"     onclick="showPage('reception',this)">💁 الاستقبال</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     📱  PATIENT PAGE
+     ═══════════════════════════════════════════════════ -->
+<div class="page patient-page on" id="page-patient">
+
+  <!-- STAGE HOME -->
+  <div id="stageHome">
+    <div class="hero-strip">
+      <div class="hero-ring"></div>
+      <div class="hero-ring"></div>
+      <div class="hero-ring"></div>
+      <div class="clinic-topbar">
+        <div class="clinic-pill">
+          <div class="clinic-pill-icon">🏥</div>
+          <div>
+            <div class="clinic-pill-name">عيادة النيل</div>
+            <div class="clinic-pill-sub">د. عمرو طاهر — باطنة</div>
+          </div>
+        </div>
+        <div class="live-pill"><div class="pulse-dot"></div>مباشر</div>
+      </div>
+      <div class="hero-num-block">
+        <div class="hero-label">الدور الحالي يُكشف</div>
+        <div class="hero-big-num" id="h-current">14</div>
+        <div class="hero-sub">من أصل <strong id="h-total">23</strong> في الطابور اليوم</div>
+        <div class="eta-pill">⏱ وقت الانتظار لو حجزت دلوقتي: <span id="h-eta">~63 دقيقة</span></div>
+      </div>
+    </div>
+
+    <div class="pat-content">
+      <div class="status-banner wait au au1">
+        <div class="s-icon">🪑</div>
+        <div>
+          <h4>العيادة شغالة الآن</h4>
+          <p id="h-status-txt">فيه 9 ناس قدامك لو حجزت دلوقتي · ~63 دقيقة انتظار</p>
+        </div>
+      </div>
+
+      <div class="au au2">
+        <button class="btn btn-teal" onclick="goStage('stageBook')">📋 احجز دورك دلوقتي</button>
+      </div>
+      <div class="btn-row au au3">
+        <button class="btn btn-outline" onclick="checkTicket()">🎫 عندي حجز</button>
+        <button class="btn btn-outline" onclick="showPage('display',null)">📺 شاشة الانتظار</button>
+      </div>
+
+      <!-- How it works -->
+      <div class="g-card au au4">
+        <div class="g-card-head"><h4>⚡ إزاي الموضوع بيشتغل؟</h4></div>
+        <div class="g-card-inner">
+          <div style="display:flex;flex-direction:column;gap:13px">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:34px;height:34px;border-radius:10px;background:var(--teal-dim);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📱</div>
+              <div><div style="font-size:13px;font-weight:700">احجز من موبايلك أو من الاستقبال</div><div style="font-size:12px;color:var(--white30);margin-top:2px">ادخل اسمك ورقمك وخد دورك</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:34px;height:34px;border-radius:10px;background:var(--amber-dim);border:1px solid rgba(255,179,71,.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🏠</div>
+              <div><div style="font-size:13px;font-weight:700">ارجع لبيتك أو اقعد براحتك</div><div style="font-size:12px;color:var(--white30);margin-top:2px">مش لازم تقعد تستنى في العيادة</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div style="width:34px;height:34px;border-radius:10px;background:var(--green-dim);border:1px solid rgba(0,214,143,.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔔</div>
+              <div><div style="font-size:13px;font-weight:700">هيتم تنبيهك لما دورك يجي</div><div style="font-size:12px;color:var(--white30);margin-top:2px">SMS + واتساب + إشعار على الشاشة</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /stageHome -->
+
+
+  <!-- STAGE BOOK -->
+  <div id="stageBook" style="display:none">
+    <div class="hero-strip" style="padding-bottom:55px">
+      <div class="clinic-topbar">
+        <div class="clinic-pill">
+          <div class="clinic-pill-icon">🏥</div>
+          <div><div class="clinic-pill-name">حجز دور جديد</div><div class="clinic-pill-sub">عيادة النيل</div></div>
+        </div>
+        <button onclick="goStage('stageHome')" style="margin-right:auto;background:var(--white05);border:1px solid var(--border);color:var(--white60);padding:7px 14px;border-radius:20px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;">✕ إلغاء</button>
+      </div>
+    </div>
+    <div class="pat-content" style="margin-top:-16px">
+      <!-- Step bar -->
+      <div class="steps-bar au au1">
+        <div class="s-step active" id="sb1"></div>
+        <div class="s-step" id="sb2"></div>
+        <div class="s-step" id="sb3"></div>
+      </div>
+
+      <!-- Step 1: Info -->
+      <div class="g-card au au2" id="sp1">
+        <div class="g-card-head"><h4>👤 بياناتك</h4><span>خطوة 1 من 3</span></div>
+        <div class="g-card-inner">
+          <div class="f-group">
+            <label class="f-label">الاسم الكامل</label>
+            <input class="f-input" id="inp-name" type="text" placeholder="محمد أحمد علي..."/>
+          </div>
+          <div class="f-group">
+            <label class="f-label">رقم الموبايل (للتنبيه)</label>
+            <input class="f-input" id="inp-phone" type="tel" placeholder="01xxxxxxxxx" maxlength="11" inputmode="tel"/>
+          </div>
+          <div class="f-group" style="margin-bottom:0">
+            <label class="f-label">الشكوى (اختياري)</label>
+            <input class="f-input" id="inp-complaint" type="text" placeholder="مثال: ضغط دم، متابعة..."/>
+          </div>
+        </div>
+        <div style="padding:0 20px 20px">
+          <button class="btn btn-teal" onclick="step2()">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Doctor + slot -->
+      <div class="g-card au au2" id="sp2" style="display:none">
+        <div class="g-card-head"><h4>👨‍⚕️ اختار الطبيب والتايم</h4><span>خطوة 2 من 3</span></div>
+        <div class="g-card-inner">
+          <label class="f-label" style="margin-bottom:10px">الأطباء المتاحين الآن</label>
+          <div class="doc-grid" id="doc-grid"></div>
+          <label class="f-label" style="margin:16px 0 10px">اختار التايم</label>
+          <div class="slot-grid" id="slot-grid"></div>
+        </div>
+        <div style="padding:0 20px 20px;display:flex;gap:10px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="step1()">← رجوع</button>
+          <button class="btn btn-teal btn-sm" style="flex:2" onclick="step3()">التالي ←</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Confirm -->
+      <div class="g-card au au2" id="sp3" style="display:none">
+        <div class="g-card-head"><h4>✅ تأكيد الحجز</h4><span>خطوة 3 من 3</span></div>
+        <div class="g-card-inner">
+          <div id="confirm-box" style="background:var(--white05);border:1px solid var(--border);border-radius:var(--r2);padding:16px;font-size:13.5px;line-height:2.1;margin-bottom:16px"></div>
+          <!-- Notify preference -->
+          <label class="f-label" style="margin-bottom:10px">تنبيهني لما دوري يجي عن طريق</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+            <label style="display:flex;align-items:center;gap:9px;background:var(--white05);border:1.5px solid var(--border);border-radius:var(--r3);padding:11px 13px;cursor:pointer" id="sms-lbl">
+              <input type="checkbox" id="cb-sms" checked style="accent-color:var(--teal);width:16px;height:16px"/>
+              <span style="font-size:13px;font-weight:700">📱 SMS</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:9px;background:var(--white05);border:1.5px solid var(--border);border-radius:var(--r3);padding:11px 13px;cursor:pointer" id="wa-lbl">
+              <input type="checkbox" id="cb-wa" checked style="accent-color:var(--teal);width:16px;height:16px"/>
+              <span style="font-size:13px;font-weight:700">💬 واتساب</span>
+            </label>
+          </div>
+        </div>
+        <div style="padding:0 20px 20px;display:flex;gap:10px">
+          <button class="btn btn-outline btn-sm" style="flex:1" onclick="step2()">← تعديل</button>
+          <button class="btn btn-teal btn-sm" style="flex:2" onclick="confirmBook()">🎟️ تأكيد وأخذ دوري</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /stageBook -->
+
+
+  <!-- STAGE TICKET (after booking) -->
+  <div id="stageTicket" style="display:none">
+    <div class="hero-strip" style="padding-bottom:90px">
+      <div class="clinic-topbar">
+        <div class="clinic-pill">
+          <div class="clinic-pill-icon">🏥</div>
+          <div><div class="clinic-pill-name">تذكرة دورك</div><div class="clinic-pill-sub">عيادة النيل</div></div>
+        </div>
+        <div class="live-pill"><div class="pulse-dot"></div>مباشر</div>
+      </div>
+      <!-- Live queue position in hero -->
+      <div class="hero-num-block">
+        <div class="hero-label">دورك رقم</div>
+        <div class="hero-big-num" id="t-mynum">—</div>
+        <div class="hero-sub">فيه <strong id="t-ahead">—</strong> ناس قدامك الآن</div>
+        <div class="eta-pill">⏱ وقت الانتظار المتوقع: <span id="t-eta">—</span></div>
+      </div>
+    </div>
+
+    <div class="pat-content" style="margin-top:-30px">
+
+      <!-- Ticket card -->
+      <div class="ticket au au1">
+        <div class="ticket-head">
+          <div class="ticket-big-num" id="tk-num">—</div>
+          <div class="ticket-meta">
+            <div class="t-label">دور صاحبه</div>
+            <div class="t-name" id="tk-name">—</div>
+            <div class="t-doc" id="tk-doc">👨‍⚕️ —</div>
+          </div>
+          <!-- QR -->
+          <div class="qr-block">
+            <svg viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="18" height="18" rx="2" fill="#e6f9f8"/>
+              <rect x="5" y="5" width="12" height="12" rx="1" fill="#00b8a9"/>
+              <rect x="30" y="2" width="18" height="18" rx="2" fill="#e6f9f8"/>
+              <rect x="33" y="5" width="12" height="12" rx="1" fill="#00b8a9"/>
+              <rect x="2" y="30" width="18" height="18" rx="2" fill="#e6f9f8"/>
+              <rect x="5" y="33" width="12" height="12" rx="1" fill="#00b8a9"/>
+              <rect x="24" y="24" width="5" height="5" fill="#00b8a9" opacity=".6"/>
+              <rect x="30" y="24" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+              <rect x="36" y="24" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+              <rect x="42" y="24" width="5" height="5" fill="#00b8a9" opacity=".6"/>
+              <rect x="24" y="30" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+              <rect x="36" y="30" width="5" height="5" fill="#00b8a9" opacity=".8"/>
+              <rect x="24" y="36" width="5" height="5" fill="#00b8a9" opacity=".6"/>
+              <rect x="30" y="36" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+              <rect x="42" y="36" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+              <rect x="24" y="42" width="5" height="5" fill="#00b8a9" opacity=".8"/>
+              <rect x="36" y="42" width="5" height="5" fill="#00b8a9" opacity=".6"/>
+              <rect x="42" y="42" width="5" height="5" fill="#00b8a9" opacity=".4"/>
+            </svg>
+          </div>
+        </div>
+        <div class="ticket-stats">
+          <div class="ticket-stat">
+            <span class="ts-val" id="tk-ahead">—</span>
+            <div class="ts-lbl">ناس قدامك</div>
+          </div>
+          <div class="t-divider"></div>
+          <div class="ticket-stat">
+            <span class="ts-val" id="tk-eta">—</span>
+            <div class="ts-lbl">دقيقة</div>
+          </div>
+          <div class="t-divider"></div>
+          <div class="ticket-stat">
+            <span class="ts-val" id="tk-time">—</span>
+            <div class="ts-lbl">توقعي</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress track -->
+      <div class="g-card au au2">
+        <div class="g-card-head">
+          <h4>📍 وين أنا في الطابور؟</h4>
+          <span id="track-label">يتحدث...</span>
+        </div>
+        <div class="g-card-inner">
+          <div class="progress-track">
+            <div class="pt-line">
+              <div class="pt-node done" id="pn0">✓</div>
+              <div class="pt-node done" id="pn1">✓</div>
+              <div class="pt-node active" id="pn2">⏳</div>
+              <div class="pt-node" id="pn3">3</div>
+              <div class="pt-node" id="pn4">🚪</div>
+            </div>
+            <div class="pt-fill" id="pt-fill" style="width:38%"></div>
+          </div>
+          <div class="pt-labels">
+            <span>سجّلت</span><span>تأكيد</span><span>انتظار</span><span>قريب</span><span>دورك!</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="status-banner wait au au3" id="my-status-banner">
+        <div class="s-icon">⏳</div>
+        <div>
+          <h4 id="my-status-h">انتظر دورك</h4>
+          <p id="my-status-p">ممكن تمشي بيتك وهنبعتلك تنبيه</p>
+        </div>
+      </div>
+
+      <!-- Notify channels status -->
+      <div class="g-card au au4" id="notif-status-card">
+        <div class="g-card-head"><h4>🔔 التنبيهات</h4><span id="notif-status-lbl">مفعّلة</span></div>
+        <div class="g-card-inner" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">📱</span><div><div style="font-size:13px;font-weight:700">SMS</div><div style="font-size:11.5px;color:var(--white30)" id="sms-num-disp">—</div></div></div>
+            <span style="font-size:12px;font-weight:700;color:var(--green)">✓ مفعّل</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">💬</span><div><div style="font-size:13px;font-weight:700">واتساب</div><div style="font-size:11.5px;color:var(--white30)" id="wa-num-disp">—</div></div></div>
+            <span style="font-size:12px;font-weight:700;color:var(--green)">✓ مفعّل</span>
+          </div>
+          <div style="background:var(--teal-dim);border:1px solid var(--border2);border-radius:var(--r3);padding:10px 13px;font-size:12px;color:var(--teal2)">
+            ⚡ هيوصلك تنبيه لما تبقى 3 ناس قدامك وتاني تنبيه لما دورك يجي مباشرة
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="btn-row au au5">
+        <button class="btn btn-outline" onclick="shareTicket()">📤 شارك التذكرة</button>
+        <button class="btn btn-danger" onclick="cancelMyTicket()">✕ إلغاء دوري</button>
+      </div>
+
+    </div>
+  </div><!-- /stageTicket -->
+
+</div><!-- /patient-page -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     🖥️  WAITING ROOM DISPLAY PAGE
+     ═══════════════════════════════════════════════════ -->
+<div class="page display-page" id="page-display">
+  <div class="disp-header">
+    <div class="disp-brand">
+      <div class="disp-brand-icon">🏥</div>
+      <div>
+        <h1>عيادة النيل</h1>
+        <p>شاشة الانتظار الذكية</p>
+      </div>
+    </div>
+    <div class="disp-clock">
+      <div class="disp-time" id="d-clock">--:--:--</div>
+      <div class="disp-date" id="d-date">--</div>
+    </div>
+  </div>
+
+  <div class="disp-main">
+    <!-- NOW SERVING -->
+    <div class="disp-now">
+      <div class="disp-section-label">الدور الحالي يُكشف الآن</div>
+      <div class="disp-current-num" id="d-cur-num">14</div>
+      <div class="disp-current-name" id="d-cur-name">أحمد محمد السيد</div>
+      <div class="disp-room">🚪 غرفة الكشف · د. عمرو طاهر</div>
+    </div>
+    <!-- SIDE CARDS -->
+    <div class="disp-side">
+      <div class="disp-side-card">
+        <div class="s-label">الدور القادم</div>
+        <div class="s-num" id="d-next-num">15</div>
+        <div class="s-name" id="d-next-name">فاطمة علي حسن</div>
+      </div>
+      <div class="disp-side-card highlight">
+        <div class="s-label">ينتظرون الآن</div>
+        <div class="s-num" id="d-waiting">9</div>
+        <div class="s-name">شخص في الطابور</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disp-queue">
+    <div class="dq-title">قائمة الانتظار</div>
+    <div class="dq-grid" id="d-queue-grid"></div>
+  </div>
+
+  <div class="disp-ticker">
+    <div class="ticker-tag">إشعار</div>
+    <div class="ticker-overflow">
+      <div class="ticker-inner" id="d-ticker">
+        <span class="ticker-msg">🌟 أهلاً وسهلاً بكم في عيادة النيل — نسعى لأفضل رعاية طبية</span>
+        <span class="ticker-msg">⏱ متوسط وقت كل مريض: 7 دقائق</span>
+        <span class="ticker-msg">📱 تابع دورك من موبايلك بسهولة</span>
+        <span class="ticker-msg">☕ مياه وشاي متاحة في صالة الانتظار</span>
+        <span class="ticker-msg">📵 يُرجى إغلاق الهاتف داخل غرفة الكشف</span>
+        <span class="ticker-msg">🌟 أهلاً وسهلاً بكم في عيادة النيل — نسعى لأفضل رعاية طبية</span>
+        <span class="ticker-msg">⏱ متوسط وقت كل مريض: 7 دقائق</span>
+        <span class="ticker-msg">📱 تابع دورك من موبايلك بسهولة</span>
+        <span class="ticker-msg">☕ مياه وشاي متاحة في صالة الانتظار</span>
+        <span class="ticker-msg">📵 يُرجى إغلاق الهاتف داخل غرفة الكشف</span>
+      </div>
+    </div>
+  </div>
+</div><!-- /display-page -->
+
+
+<!-- ═══════════════════════════════════════════════════
+     💁  RECEPTION PANEL PAGE
+     ═══════════════════════════════════════════════════ -->
+<div class="page reception-page" id="page-reception">
+  <div class="rec-topbar">
+    <div>
+      <h2>لوحة الاستقبال — إدارة الطابور</h2>
+      <p id="rec-sub">الأحد 4 مايو 2025 · عيادة النيل</p>
+    </div>
+    <div class="badge-count" id="rec-badge">23 مريض</div>
+  </div>
+
+  <div class="rec-body">
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-v" id="kpi-cur">14</div><div class="kpi-l">الدور الحالي</div></div>
+      <div class="kpi"><div class="kpi-v" id="kpi-wait">9</div><div class="kpi-l">ينتظرون</div></div>
+      <div class="kpi"><div class="kpi-v" id="kpi-done">13</div><div class="kpi-l">أنهوا</div></div>
+      <div class="kpi"><div class="kpi-v" id="kpi-total">23</div><div class="kpi-l">إجمالي</div></div>
+    </div>
+
+    <div class="action-strip">
+      <button class="a-btn call" onclick="rec_callNext()">📢 استدعاء الدور التالي</button>
+      <button class="a-btn skip" onclick="rec_skip()">⏭ تخطي الحالي</button>
+      <button class="a-btn noshow" onclick="rec_noShow()">❌ لم يحضر</button>
+    </div>
+
+    <div class="q-table-card">
+      <div class="q-table-head">
+        <h4>📋 الطابور الكامل</h4>
+        <button class="add-walkin" onclick="rec_addWalkIn()">+ إضافة دور</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="qt">
+          <thead>
+            <tr>
+              <th>#</th><th>الاسم</th><th>الطبيب</th><th>التوقع</th><th>الحالة</th><th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="rec-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div><!-- /reception-page -->
+
+
+<!-- ── RING SCREEN ── -->
+<div class="ring-screen" id="ringScreen">
+  <div class="ring-icon">🔔</div>
+  <div class="ring-num" id="ring-num">21</div>
+  <div class="ring-msg">دورك وصل!</div>
+  <div class="ring-sub" id="ring-sub">تفضل للاستقبال الآن</div>
+  <button class="ring-close" onclick="closeRing()">حسناً جاي! ✓</button>
+</div>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast">✅ تم</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+     ═══════════════════════════════════════════════════ -->
+<script>
+/* ──────────────────────────────
+   STATE
+   ────────────────────────────── */
+const S = {
+  currentNum: 14,
+  totalAdded: 23,
+  doneCount:  13,
+  avgMins:    7,
+  myTicket:   null,
+  selectedDoc: null,
+  selectedSlot: null,
+  notifySMS: true,
+  notifyWA:  true,
+
+  queue: [
+    {num:14,name:'أحمد محمد السيد',     doc:'د. عمرو طاهر',  status:'يُكشف', eta:'9:45'},
+    {num:15,name:'فاطمة علي حسن',       doc:'د. عمرو طاهر',  status:'انتظار',eta:'9:52'},
+    {num:16,name:'محمد عبدالله إبراهيم',doc:'د. سارة منصور', status:'انتظار',eta:'9:59'},
+    {num:17,name:'نورا خالد رمضان',     doc:'د. عمرو طاهر',  status:'انتظار',eta:'10:06'},
+    {num:18,name:'كريم سمير عوض',       doc:'د. هاني زكي',   status:'انتظار',eta:'10:13'},
+    {num:19,name:'منى حسام فتحي',       doc:'د. عمرو طاهر',  status:'انتظار',eta:'10:20'},
+    {num:20,name:'عمر يوسف طارق',       doc:'د. سارة منصور', status:'انتظار',eta:'10:27'},
+    {num:21,name:'—',                   doc:'—',             status:'انتظار',eta:'10:34'},
+    {num:22,name:'سارة ماهر رضا',       doc:'د. عمرو طاهر',  status:'انتظار',eta:'10:41'},
+    {num:23,name:'حسام إبراهيم علي',    doc:'د. هاني زكي',   status:'انتظار',eta:'10:48'},
+  ],
+
+  doctors: [
+    {id:1, name:'د. عمرو طاهر',  spec:'باطنة وقلب',  wait:35, cls:'amber', em:'🫀'},
+    {id:2, name:'د. سارة منصور', spec:'تحاليل',      wait:14, cls:'green',  em:'🧪'},
+    {id:3, name:'د. هاني زكي',   spec:'أشعة',        wait:21, cls:'green',  em:'📡'},
+  ],
+
+  slots: ['8:00','8:30','9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30'],
+  busySlots: ['8:00','8:30','9:00'],
+};
+
+/* ──────────────────────────────
+   HELPERS
+   ────────────────────────────── */
+let toastTimer;
+function toast(msg, cls='teal') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast on ${cls}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 3200);
+}
+
+function goStage(id) {
+  ['stageHome','stageBook','stageTicket'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = s===id ? 'block' : 'none';
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ──────────────────────────────
+   HERO / GLOBAL UPDATE
+   ────────────────────────────── */
+function refreshHero() {
+  const waitingAhead = S.totalAdded - S.currentNum;
+  document.getElementById('h-current').textContent  = S.currentNum;
+  document.getElementById('h-total').textContent    = S.totalAdded;
+  document.getElementById('h-eta').textContent      = `~${waitingAhead * S.avgMins} دقيقة`;
+  document.getElementById('h-status-txt').textContent =
+    `فيه ${waitingAhead} ناس قدامك لو حجزت دلوقتي · ~${waitingAhead * S.avgMins} دقيقة`;
+}
+
+/* ──────────────────────────────
+   BOOKING FLOW
+   ────────────────────────────── */
+function step2() {
+  const name  = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  if (!name)              { toast('⚠️ اكتب اسمك الأول', 'gold'); return; }
+  if (phone.length < 10)  { toast('⚠️ رقم الموبايل ناقص', 'gold'); return; }
+
+  // Render docs
+  document.getElementById('doc-grid').innerHTML = S.doctors.map(d => `
+    <div class="doc-card ${S.selectedDoc===d.id?'on':''}" onclick="pickDoc(${d.id})" id="dc${d.id}">
+      <div class="d-em">${d.em}</div>
+      <div class="d-name">${d.name}</div>
+      <div class="d-spec">${d.spec}</div>
+      <div class="d-wait ${d.cls}">~${d.wait} دقيقة</div>
+    </div>`).join('');
+
+  // Render slots
+  renderSlots();
+
+  showSP(2);
+}
+
+function renderSlots() {
+  document.getElementById('slot-grid').innerHTML = S.slots.map(s => {
+    const taken = S.busySlots.includes(s);
+    const on    = S.selectedSlot === s;
+    return `<div class="slot ${taken?'taken':on?'on':''}"
+      onclick="${taken?'':'pickSlot(\''+s+'\')'}">${s}</div>`;
+  }).join('');
+}
+
+function pickDoc(id) {
+  S.selectedDoc = id;
+  document.querySelectorAll('.doc-card').forEach(el => el.classList.remove('on'));
+  document.getElementById('dc'+id)?.classList.add('on');
+}
+
+function pickSlot(s) {
+  S.selectedSlot = s;
+  renderSlots();
+}
+
+function step1() { showSP(1); }
+
+function step3() {
+  if (!S.selectedDoc)  { toast('⚠️ اختار الطبيب الأول', 'gold'); return; }
+  if (!S.selectedSlot) { toast('⚠️ اختار التايم', 'gold'); return; }
+
+  const name = document.getElementById('inp-name').value.trim();
+  const phone= document.getElementById('inp-phone').value.trim();
+  const doc  = S.doctors.find(d=>d.id===S.selectedDoc);
+  const newNum = S.totalAdded + 1;
+  const ahead  = newNum - S.currentNum - 1;
+
+  document.getElementById('confirm-box').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div>👤 <b>الاسم:</b> ${name}</div>
+      <div>📱 <b>الموبايل:</b> ${phone}</div>
+      <div>👨‍⚕️ <b>الطبيب:</b> ${doc.name} — ${doc.spec}</div>
+      <div>⏰ <b>التايم:</b> ${S.selectedSlot}</div>
+      <div>🎟 <b>رقم دورك:</b> <span style="color:var(--teal2);font-weight:900;font-size:17px">${newNum}</span></div>
+      <div>⏳ <b>ناس قدامك:</b> <span style="color:var(--amber);font-weight:800">${ahead}</span></div>
+      <div>🕐 <b>وقت الانتظار:</b> ~${ahead * S.avgMins} دقيقة</div>
+    </div>`;
+
+  showSP(3);
+}
+
+function confirmBook() {
+  const name  = document.getElementById('inp-name').value.trim();
+  const phone = document.getElementById('inp-phone').value.trim();
+  const doc   = S.doctors.find(d=>d.id===S.selectedDoc);
+  const num   = S.totalAdded + 1;
+  const ahead = num - S.currentNum - 1;
+
+  S.notifySMS = document.getElementById('cb-sms').checked;
+  S.notifyWA  = document.getElementById('cb-wa').checked;
+  S.totalAdded = num;
+  S.myTicket   = { num, name, phone, doc: doc.name, slot: S.selectedSlot, ahead };
+
+  // Insert into queue
+  S.queue.push({ num, name, doc: doc.name, status:'انتظار', eta: S.selectedSlot });
+
+  // Fill ticket view
+  document.getElementById('t-mynum').textContent   = num;
+  document.getElementById('t-ahead').textContent   = ahead;
+  document.getElementById('t-eta').textContent     = ahead * S.avgMins + ' دقيقة';
+  document.getElementById('tk-num').textContent    = num;
+  document.getElementById('tk-name').textContent   = name;
+  document.getElementById('tk-doc').textContent    = '👨‍⚕️ ' + doc.name;
+  document.getElementById('tk-ahead').textContent  = ahead;
+  document.getElementById('tk-eta').textContent    = ahead * S.avgMins;
+  document.getElementById('tk-time').textContent   = S.selectedSlot;
+  document.getElementById('sms-num-disp').textContent = phone;
+  document.getElementById('wa-num-disp').textContent  = phone;
+  document.getElementById('track-label').textContent  = `باقي ${ahead} ناس`;
+
+  // Simulate: update queue row with name
+  const qItem = S.queue.find(q=>q.num===num);
+  if (qItem) qItem.name = name;
+
+  refreshHero();
+  goStage('stageTicket');
+  toast('🎟 تم تسجيل دورك بنجاح!', 'good');
+}
+
+function showSP(n) {
+  [1,2,3].forEach(i => {
+    const el = document.getElementById('sp'+i);
+    if (el) el.style.display = i===n ? 'block' : 'none';
+  });
+  ['sb1','sb2','sb3'].forEach((id,i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.className = 's-step ' + (i+1 < n ? 'done' : i+1===n ? 'active' : '');
+  });
+}
+
+function checkTicket() {
+  if (!S.myTicket) { toast('ما عندكش حجز حالي', 'gold'); return; }
+  goStage('stageTicket');
+}
+
+function cancelMyTicket() {
+  if (!confirm('هتلغي دورك؟')) return;
+  S.queue = S.queue.filter(q => q.num !== S.myTicket?.num);
+  S.myTicket = null;
+  refreshHero();
+  goStage('stageHome');
+  toast('تم إلغاء دورك', 'teal');
+}
+
+function shareTicket() {
+  const t = S.myTicket;
+  if (!t) return;
+  const txt = `🏥 عيادة النيل\n🎟 دورك: رقم ${t.num}\n⏳ ناس قدامك: ${t.ahead}\n👨‍⚕️ الطبيب: ${t.doc}\n⏰ التايم: ${t.slot}`;
+  navigator.share ? navigator.share({text:txt}) : (navigator.clipboard?.writeText(txt), toast('📋 تم نسخ التذكرة', 'teal'));
+}
+
+/* ──────────────────────────────
+   TICKET LIVE UPDATE
+   ────────────────────────────── */
+function refreshMyTicket() {
+  if (!S.myTicket) return;
+  const ahead = Math.max(0, S.myTicket.num - S.currentNum - 1);
+  S.myTicket.ahead = ahead;
+
+  document.getElementById('t-mynum').textContent  = S.myTicket.num;
+  document.getElementById('t-ahead').textContent  = ahead;
+  document.getElementById('t-eta').textContent    = ahead * S.avgMins + ' دقيقة';
+  document.getElementById('tk-ahead').textContent = ahead;
+  document.getElementById('tk-eta').textContent   = ahead * S.avgMins;
+  document.getElementById('track-label').textContent = `باقي ${ahead} ناس`;
+
+  // Progress bar
+  const total = S.totalAdded - S.doneCount;
+  const pct   = total > 0 ? Math.min(90, ((total - ahead) / total) * 100) : 90;
+  document.getElementById('pt-fill').style.width = pct + '%';
+
+  // Status card
+  const banner = document.getElementById('my-status-banner');
+  const h4 = document.getElementById('my-status-h');
+  const p  = document.getElementById('my-status-p');
+
+  if (ahead === 0) {
+    banner.className = 'status-banner now';
+    h4.textContent = '🎉 دورك وصل!';
+    p.textContent  = 'اتفضل للاستقبال دلوقتي';
+    document.getElementById('pn2').className = 'pt-node done';
+    document.getElementById('pn3').className = 'pt-node done';
+    document.getElementById('pn4').className = 'pt-node active';
+    document.getElementById('pn4').textContent = '🚪';
+    // Fire ring
+    showRing();
+  } else if (ahead <= 2) {
+    banner.className = 'status-banner near';
+    h4.textContent = `⚡ باقي ${ahead} ناس قدامك!`;
+    p.textContent  = 'استعد وقرّب من العيادة';
+    document.getElementById('pn3').className = 'pt-node active';
+    document.getElementById('pn3').textContent = '⚡';
+    toast(`⚡ استعد! باقي ${ahead} ناس بس قدامك`, 'gold');
+  } else {
+    banner.className = 'status-banner wait';
+    h4.textContent = 'انتظر دورك';
+    p.textContent  = `دورك رقم ${S.myTicket.num} · باقي ${ahead} ناس`;
+  }
+}
+
+function showRing() {
+  document.getElementById('ring-num').textContent = S.myTicket.num;
+  document.getElementById('ring-sub').textContent = S.myTicket.doc + ' · تفضل للاستقبال';
+  document.getElementById('ringScreen').classList.add('on');
+}
+function closeRing() {
+  document.getElementById('ringScreen').classList.remove('on');
+}
+
+/* ──────────────────────────────
+   DISPLAY SCREEN
+   ────────────────────────────── */
+function renderDisplay() {
+  const cur     = S.queue[0];
+  const nxt     = S.queue[1];
+  const waiting = S.queue.filter(q=>q.status==='انتظار').length;
+
+  document.getElementById('d-cur-num').textContent  = S.currentNum;
+  document.getElementById('d-cur-name').textContent = cur?.name || '—';
+  document.getElementById('d-next-num').textContent = nxt?.num  || '—';
+  document.getElementById('d-next-name').textContent= nxt?.name || '—';
+  document.getElementById('d-waiting').textContent  = waiting;
+
+  // Queue chips (exclude current)
+  const grid = document.getElementById('d-queue-grid');
+  const chips = S.queue.filter(q=>q.num!==S.currentNum).slice(0,14);
+  grid.innerHTML = chips.map((q,i) => `
+    <div class="dq-chip ${i<2?'soon':''}">
+      <div class="dq-n">${q.num}</div>
+      <div class="dq-info">
+        <div class="dq-name">${q.name}</div>
+        <div class="dq-t">${q.eta}</div>
+      </div>
+    </div>`).join('');
+
+  // Flash animation on number change
+  const numEl = document.getElementById('d-cur-num');
+  numEl.animate([
+    {opacity:.3, transform:'scale(.8)'},
+    {opacity:1,  transform:'scale(1)'}
+  ], {duration:600, easing:'cubic-bezier(.34,1.56,.64,1)'});
+}
+
+/* ──────────────────────────────
+   RECEPTION
+   ────────────────────────────── */
+function renderReception() {
+  const waiting = S.queue.filter(q=>q.status==='انتظار').length;
+  document.getElementById('kpi-cur').textContent   = S.currentNum;
+  document.getElementById('kpi-wait').textContent  = waiting;
+  document.getElementById('kpi-done').textContent  = S.doneCount;
+  document.getElementById('kpi-total').textContent = S.totalAdded;
+  document.getElementById('rec-badge').textContent = S.totalAdded + ' مريض';
+
+  const tbody = document.getElementById('rec-tbody');
+  tbody.innerHTML = S.queue.map((q,i) => {
+    const isCur = q.num === S.currentNum;
+    const pClass = i===0?'pos-1':i===1?'pos-2':'pos-n';
+    const statusHtml = q.status === 'يُكشف'
+      ? `<span class="status-dot"><span class="sdot sdot-green"></span> يُكشف</span>`
+      : q.status === 'انتظار'
+      ? `<span class="status-dot"><span class="sdot sdot-muted"></span> انتظار</span>`
+      : `<span class="status-dot"><span class="sdot sdot-amber"></span> مؤجل</span>`;
+    return `
+      <tr class="${isCur?'cur-row':''}">
+        <td><div class="pos-badge ${pClass}">${q.num}</div></td>
+        <td style="font-weight:700">${q.name}</td>
+        <td style="font-size:12px;color:var(--white30)">${q.doc}</td>
+        <td style="font-size:12px;color:var(--white30)">${q.eta}</td>
+        <td>${statusHtml}</td>
+        <td>
+          ${isCur
+            ? `<button class="i-btn i-done" onclick="rec_done()">✓ انتهى</button>`
+            : `<button class="i-btn i-skip" onclick="rec_skipNum(${q.num})">تخطي</button>`}
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function advanceQueue() {
+  S.queue = S.queue.filter(q => q.num !== S.currentNum);
+  S.doneCount++;
+  if (S.queue.length > 0) {
+    S.currentNum = S.queue[0].num;
+    S.queue[0].status = 'يُكشف';
+  }
+  refreshHero();
+  renderDisplay();
+  renderReception();
+  refreshMyTicket();
+}
+
+function rec_callNext() { advanceQueue(); toast(`📢 تم استدعاء الدور ${S.currentNum}`, 'teal'); }
+function rec_done()     { advanceQueue(); toast(`✅ تم إنهاء الدور والانتقال لـ ${S.currentNum}`, 'good'); }
+function rec_skip() {
+  const cur = S.queue.find(q=>q.num===S.currentNum);
+  if (cur) { S.queue = [...S.queue.filter(q=>q.num!==cur.num), {...cur, status:'مؤجل'}]; }
+  if (S.queue.length) { S.currentNum = S.queue[0].num; S.queue[0].status='يُكشف'; }
+  toast('⏭ تم تخطي الدور الحالي', 'gold');
+  renderDisplay(); renderReception(); refreshMyTicket();
+}
+function rec_noShow() {
+  S.queue = S.queue.filter(q=>q.num!==S.currentNum);
+  S.doneCount++;
+  if (S.queue.length) { S.currentNum = S.queue[0].num; S.queue[0].status='يُكشف'; }
+  toast('❌ تم تسجيل غياب وتخطي', 'gold');
+  renderDisplay(); renderReception(); refreshMyTicket();
+}
+function rec_skipNum(num) {
+  const idx = S.queue.findIndex(q=>q.num===num);
+  if (idx>-1) {
+    const [item] = S.queue.splice(idx,1);
+    S.queue.push({...item, status:'مؤجل'});
+    toast(`⏭ تم تأجيل الدور ${num}`, 'gold');
+    renderDisplay(); renderReception();
+  }
+}
+function rec_addWalkIn() {
+  const name = prompt('اسم المريض:');
+  if (!name) return;
+  const num = S.totalAdded + 1;
+  S.totalAdded = num;
+  S.queue.push({num, name, doc:'د. عمرو طاهر', status:'انتظار', eta:'—'});
+  refreshHero(); renderDisplay(); renderReception();
+  toast(`✅ تم إضافة ${name} — دور ${num}`, 'good');
+}
+
+/* ──────────────────────────────
+   CLOCK
+   ────────────────────────────── */
+function updateClock() {
+  const now  = new Date();
+  const t    = now.toLocaleTimeString('ar-EG',{hour12:false});
+  const d    = now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const cl   = document.getElementById('d-clock');
+  const dl   = document.getElementById('d-date');
+  if (cl) cl.textContent = t;
+  if (dl) dl.textContent = d;
+}
+
+/* ──────────────────────────────
+   PAGE SWITCHER
+   ────────────────────────────── */
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  if (btn) btn.classList.add('on');
+  if (id==='display')   renderDisplay();
+  if (id==='reception') renderReception();
+}
+
+/* ──────────────────────────────
+   AUTO-SIM (every 14s for demo)
+   ────────────────────────────── */
+let simInterval = setInterval(() => {
+  if (S.queue.length > 1) {
+    S.queue = S.queue.filter(q => q.num !== S.currentNum);
+    S.doneCount++;
+    if (S.queue.length) { S.currentNum = S.queue[0].num; S.queue[0].status = 'يُكشف'; }
+    refreshHero();
+    renderDisplay();
+    renderReception();
+    refreshMyTicket();
+  }
+}, 14000);
+
+/* ──────────────────────────────
+   INIT
+   ────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  refreshHero();
+  renderDisplay();
+  renderReception();
+  showSP(1);
+  updateClock();
+  setInterval(updateClock, 1000);
+  // Mark first as being served
+  if (S.queue.length) S.queue[0].status = 'يُكشف';
+});
+</script>
+</body>
+</html>

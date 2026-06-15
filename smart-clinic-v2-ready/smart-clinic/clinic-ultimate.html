@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>عيادة النيل — النظام الشامل v2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM — Light Green Clinical
+   ═══════════════════════════════════════════ */
+:root{
+  /* Backgrounds — light */
+  --bg:#f0f4f3; --bg2:#ffffff; --bg3:#f5f8f7; --bg4:#eaf1ef;
+  --surface:#ffffff; --surface2:#f5f8f7; --surface3:#eaf1ef;
+  /* Borders — light */
+  --border:rgba(26,107,90,.12); --border2:rgba(26,107,90,.2); --border3:rgba(26,107,90,.3);
+  /* Primary: green teal */
+  --teal:#1a6b5a; --teal2:#2a8a74; --teal3:#3aaa90;
+  --teal-d:rgba(26,107,90,.08); --teal-g:rgba(26,107,90,.25);
+  /* Accents */
+  --amber:#e8a020; --amber2:#f5b942; --amber-d:rgba(232,160,32,.1);
+  --green:#27ae60; --green2:#2ecc71; --green-d:rgba(39,174,96,.1);
+  --red:#c0392b; --red2:#e74c3c; --red-d:rgba(192,57,43,.08); --red-g:rgba(192,57,43,.25);
+  --blue:#2980b9; --blue-d:rgba(41,128,185,.1);
+  --purple:#8e44ad; --purple-d:rgba(142,68,173,.1);
+  --pink:#d63031; --pink-d:rgba(214,48,49,.1);
+  /* Text — dark on light */
+  --t1:#1a2e2a; --t2:#4a7a6e; --t3:#8aaa9f; --t4:rgba(26,46,42,.08);
+  /* Radius & shadow */
+  --r:14px; --r2:10px; --r3:7px;
+  --shadow:0 2px 20px rgba(15,74,61,.1);
+  --shadow2:0 8px 40px rgba(15,74,61,.15);
+  --font:'Cairo','Tajawal',sans-serif;
+}
+/* Fix body text color */
+body{color:var(--t1) !important;}
+
+/* Sidebar stays dark (green dark) */
+.sidebar{background:#0f2e28 !important;border-left-color:rgba(255,255,255,.08) !important;}
+.sb-logo,.sb-nav .nav-sec-lbl{color:rgba(255,255,255,.9) !important;}
+.sb-name{color:#fff !important;}
+.sb-sub,.sb-role-pill .role-change,.uc-role{color:rgba(255,255,255,.4) !important;}
+.sb-role-pill{background:rgba(255,255,255,.06) !important;border-color:rgba(255,255,255,.1) !important;}
+.sb-role-pill:hover{border-color:rgba(255,255,255,.3) !important;}
+.ni{color:rgba(255,255,255,.65) !important;}
+.ni:hover{background:#1a4a40 !important;color:#fff !important;}
+.ni.on{background:linear-gradient(135deg,#1a6b5a,#2a8a74) !important;color:#fff !important;border-color:transparent !important;}
+.ni.em-nav{background:rgba(192,57,43,.15) !important;color:#ff8a80 !important;border-color:rgba(192,57,43,.25) !important;}
+.ni.em-nav.on{background:linear-gradient(135deg,#c0392b,#e74c3c) !important;color:#fff !important;}
+.user-card{background:rgba(255,255,255,.06) !important;border-color:rgba(255,255,255,.08) !important;}
+.user-card:hover{background:rgba(255,255,255,.12) !important;}
+.uc-name{color:#fff !important;}
+.nb-teal{background:rgba(255,255,255,.12) !important;color:rgba(255,255,255,.8) !important;}
+.nb-amber{background:rgba(232,160,32,.2) !important;color:#f5b942 !important;}
+.nb-red{background:rgba(192,57,43,.2) !important;color:#ff8a80 !important;}
+.nb-green{background:rgba(39,174,96,.2) !important;color:#5ddb8b !important;}
+.role-dot.admin{background:#2a8a74 !important;box-shadow:0 0 8px #2a8a74 !important;}
+.role-dot.doctor{background:#27ae60 !important;box-shadow:0 0 8px #27ae60 !important;}
+.role-dot.reception{background:#e8a020 !important;box-shadow:0 0 8px #e8a020 !important;}
+.role-name{color:#fff !important;}
+
+/* Topbar */
+.topbar{background:#fff !important;border-bottom-color:rgba(26,107,90,.15) !important;box-shadow:0 2px 12px rgba(15,74,61,.08) !important;}
+.topbar.em-mode{background:linear-gradient(90deg,#fff5f5,#fff) !important;border-bottom-color:#fecaca !important;}
+.tb-title h1{color:#1a2e2a !important;}
+.tb-title p{color:#6b8a84 !important;}
+.tb-btn{background:var(--bg) !important;border-color:var(--border) !important;color:#1a2e2a !important;}
+.tb-btn:hover{background:var(--teal) !important;border-color:var(--teal) !important;color:#fff !important;}
+.tb-dot{background:#c0392b !important;border-color:#fff !important;}
+.tb-search{background:var(--bg) !important;border-color:var(--border) !important;}
+.tb-search input{color:var(--t1) !important;}
+.tb-search input::placeholder{color:var(--t3) !important;}
+.em-live-tag{background:#fef0ef !important;border-color:#fecaca !important;color:#c0392b !important;}
+
+/* Cards & surfaces */
+.card,.kpi,.modal,.md{background:#fff !important;border-color:var(--border) !important;}
+.card-h,.ch,.mh{border-bottom-color:var(--border) !important;}
+.card-title,.ct,.mt,.kpi-val{color:var(--t1) !important;}
+.card-body,.cb,.mb{background:#fff;}
+.kpi-lbl,.kpi-ch{color:var(--t2) !important;}
+.kpi:hover{box-shadow:0 6px 24px rgba(15,74,61,.15) !important;}
+
+/* Tables */
+thead tr{background:var(--bg) !important;}
+th{color:#6b8a84 !important;}
+td{color:var(--t1) !important;border-bottom-color:var(--border) !important;}
+tbody tr:hover{background:rgba(26,107,90,.03) !important;}
+
+/* Inputs */
+.fi,.fs,.fta,.f-input,.form-control{
+  background:var(--bg) !important;
+  border-color:var(--border) !important;
+  color:var(--t1) !important;
+}
+.fi:focus,.fs:focus,.fta:focus,.f-input:focus,.form-control:focus{
+  background:#fff !important;
+  border-color:var(--teal) !important;
+  box-shadow:0 0 0 3px rgba(26,107,90,.1) !important;
+}
+.fi::placeholder,.f-input::placeholder,.form-control::placeholder{color:var(--t3) !important;}
+
+/* Quick action bar */
+.qa-bar{background:#fff !important;border-color:var(--border) !important;}
+.qa{background:var(--bg) !important;border-color:var(--border) !important;color:var(--t1) !important;}
+.qa:hover{background:#e8f5f2 !important;border-color:var(--teal) !important;color:var(--teal) !important;}
+.qa.qa-p{background:var(--teal) !important;border-color:var(--teal) !important;color:#fff !important;}
+.qa.qa-o{background:#fef9ed !important;border-color:rgba(232,160,32,.4) !important;color:#c87f0a !important;}
+.qa.qa-r{background:#fef0ef !important;border-color:var(--red) !important;color:var(--red) !important;}
+
+/* Toggle */
+.tg-wrap,.tog-wrap{background:var(--bg) !important;border-color:var(--border) !important;}
+.tg-info p,.tog-info p{color:var(--t1) !important;}
+.tg-info span,.tog-info span{color:var(--t3) !important;}
+
+/* Modals */
+.mo{background:rgba(0,0,0,.4) !important;}
+.md{box-shadow:0 20px 60px rgba(0,0,0,.2) !important;}
+.mf,.modal-footer{border-top-color:var(--border) !important;background:#fff !important;}
+
+/* Workflow pills */
+.wf-waiting{background:#fef9ed !important;color:#c87f0a !important;border-color:#fde68a !important;}
+.wf-checkin{background:#eaf4fc !important;color:#1a6b9a !important;border-color:#bde0f5 !important;}
+.wf-inprog{background:#e8f8f0 !important;color:#1a8a50 !important;border-color:#a7f3d0 !important;}
+.wf-done{background:#e8f5f2 !important;color:#1a6b5a !important;border-color:rgba(26,107,90,.2) !important;}
+.wf-noshow{background:#fef0ef !important;color:#c0392b !important;border-color:#fecaca !important;}
+.wf-cancel{background:#f4f4f4 !important;color:#888 !important;border-color:#ddd !important;}
+
+/* Badges */
+.bdg-s,.badge-success{background:#e8f8f0 !important;color:#1a8a50 !important;}
+.bdg-w,.badge-warning{background:#fef9ed !important;color:#c87f0a !important;}
+.bdg-d,.badge-danger{background:#fef0ef !important;color:#c0392b !important;}
+.bdg-i,.badge-info{background:#eaf4fc !important;color:#1a6b9a !important;}
+.bdg-p,.badge-primary{background:#e8f5f2 !important;color:#0f4a3d !important;}
+.bdg-pu,.badge-purple{background:#f5eeff !important;color:#8e44ad !important;}
+
+/* Buttons */
+.btn-primary,.btn-teal{color:#fff !important;}
+.btn-outline{background:transparent !important;border-color:var(--border) !important;color:var(--t2) !important;}
+.btn-outline:hover{border-color:var(--teal) !important;color:var(--teal) !important;}
+.btn-ghost{border-color:var(--border) !important;color:var(--t2) !important;}
+.btn-ghost:hover{border-color:var(--teal) !important;color:var(--teal) !important;}
+
+/* Queue hero */
+.q-hero,.queue-live-hero{background:linear-gradient(160deg,#0f2e28,#1a6b5a) !important;}
+
+/* Empty state */
+.empty-s h3{color:var(--t1) !important;}
+
+/* Timeline */
+.tl-body{background:var(--bg) !important;}
+.tl-body p{color:var(--t1) !important;}
+.tl-body span{color:var(--t3) !important;}
+
+/* Pay options */
+.pay-opt{background:var(--bg) !important;border-color:var(--border) !important;}
+.pay-opt:hover{border-color:var(--teal) !important;}
+.pay-opt.on{background:#e8f5f2 !important;border-color:var(--teal) !important;}
+.po-nm{color:var(--t1) !important;}
+
+/* Dep box */
+.dep-box{background:linear-gradient(135deg,#e8f5f2,#d4f0ea) !important;border-color:var(--border) !important;}
+.dep-lbl{color:var(--t3) !important;}
+.dep-val{color:var(--teal) !important;}
+.dep-box.em{background:linear-gradient(135deg,#fff5f5,#ffe4e4) !important;border-color:#fecaca !important;}
+.dep-box.em .dep-val{color:var(--red) !important;}
+
+/* Chat */
+.chat-box{background:var(--bg) !important;border-color:var(--border) !important;}
+.chat-m.pat{background:#fff !important;border-color:var(--border) !important;color:var(--t1) !important;}
+.chat-in{background:var(--bg) !important;border-color:var(--border) !important;color:var(--t1) !important;}
+
+/* KPI specific */
+.kpi.teal{background:linear-gradient(135deg,#e8f5f2,#d4f0ea) !important;}
+.kpi.amber{background:linear-gradient(135deg,#fef9ed,#fef0d0) !important;}
+.kpi.green{background:linear-gradient(135deg,#e8f8f0,#d4f5e2) !important;}
+.kpi.red{background:linear-gradient(135deg,#fef0ef,#fde4e2) !important;}
+.kpi.blue{background:linear-gradient(135deg,#eaf4fc,#d8ecf9) !important;}
+.kpi.purple{background:linear-gradient(135deg,#f5eeff,#ede0ff) !important;}
+.kpi-val{color:var(--teal) !important;}
+.kpi.amber .kpi-val{color:var(--amber) !important;}
+.kpi.green .kpi-val{color:var(--green) !important;}
+.kpi.red .kpi-val{color:var(--red) !important;}
+.kpi.blue .kpi-val{color:var(--blue) !important;}
+.kpi.purple .kpi-val{color:var(--purple) !important;}
+.kpi-ch.up{color:var(--green) !important;}
+.kpi-ch.dn{color:var(--red) !important;}
+.kpi-ch.neu{color:var(--amber) !important;}
+
+/* Money card specific */
+.money-card{background:linear-gradient(135deg,#e8f5f2,#d4f0ea) !important;border-color:var(--border) !important;}
+.mc-val{color:var(--teal) !important;}
+.mc-label{color:var(--t3) !important;}
+.mc-sub{color:var(--t3) !important;}
+.mc-change{color:var(--green) !important;}
+
+/* Doctor cards */
+.doctor-grid .card{background:#fff !important;}
+
+/* Scrollbar */
+::-webkit-scrollbar-thumb{background:var(--border2) !important;}
+
+/* Notif panel */
+.notif-panel{background:#fff !important;border-color:var(--border) !important;}
+.ni-item:hover{background:var(--bg) !important;}
+.ni-item p{color:var(--t1) !important;}
+
+/* Online Booking hero stays green */
+.bk-hero,.booking-hero{background:linear-gradient(160deg,#0f2e28,#1a6b5a,#1a8a74) !important;}
+
+/* Emergency band */
+.em-band,.em-header-band{background:linear-gradient(135deg,#fff5f5,#fef0ef) !important;border-color:#fecaca !important;}
+
+/* Status options */
+.status-opt:hover,.doc-card:hover{border-color:var(--teal) !important;}
+.status-opt.on,.doc-card.on{background:#e8f5f2 !important;border-color:var(--teal) !important;}
+
+/* Override any remaining dark inline styles */
+.surface-bg{background:#fff !important;}
+.wl-item{border-bottom-color:var(--border) !important;}
+.sep{background:var(--border) !important;}
+.ar-row{border-bottom-color:var(--border) !important;}
+.tl-i::before{border-color:#fff !important;}
+.analytics-row{border-bottom-color:var(--border) !important;}
+
+/* Progress bars */
+.prog{background:var(--bg) !important;}
+
+/* Calendar */
+.cal-day:hover{background:var(--bg) !important;border-color:var(--border) !important;}
+.cal-day.today{background:var(--teal) !important;color:#fff !important;}
+
+/* Voice button */
+.v-btn{background:#f5eeff !important;border-color:#d8b4fe !important;color:#8e44ad !important;}
+.v-btn.rec{background:#fef0ef !important;border-color:#fecaca !important;color:var(--red) !important;}
+
+/* Section labels inline */
+.sec-title{color:var(--t3) !important;}
+
+/* Fix all dark text that might still show */
+.card *{color:inherit;}
+table td{color:var(--t1);}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:14px;scroll-behavior:smooth;}
+body{font-family:var(--font);background:var(--bg);color:var(--t1);direction:rtl;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* ── LAYOUT ── */
+.shell{display:flex;min-height:100vh;}
+.sidebar{width:232px;min-height:100vh;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;right:0;top:0;bottom:0;z-index:200;overflow-y:auto;}
+.main{margin-right:232px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);}
+.sb-logo-row{display:flex;align-items:center;gap:10px;}
+.sb-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--teal),#006b64);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 16px var(--teal-g);}
+.sb-name{font-size:14px;font-weight:900;}
+.sb-sub{font-size:10px;color:var(--t3);margin-top:1px;}
+.sb-role-pill{margin-top:10px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:8px 11px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:all .2s;}
+.sb-role-pill:hover{border-color:var(--teal);}
+.role-dot{width:7px;height:7px;border-radius:50%;}
+.role-dot.admin{background:var(--teal);box-shadow:0 0 8px var(--teal);}
+.role-dot.doctor{background:var(--green);box-shadow:0 0 8px var(--green);}
+.role-dot.reception{background:var(--amber);box-shadow:0 0 8px var(--amber);}
+.role-name{font-size:12px;font-weight:700;flex:1;}
+.role-change{font-size:10px;color:var(--t3);}
+
+.sb-nav{flex:1;padding:10px 8px;}
+.nav-sec{margin-bottom:6px;}
+.nav-sec-lbl{font-size:9px;font-weight:800;color:var(--t3);letter-spacing:1.5px;text-transform:uppercase;padding:6px 10px 3px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r2);cursor:pointer;color:var(--t2);font-size:12.5px;font-weight:600;transition:all .2s;margin-bottom:1px;position:relative;}
+.ni:hover{background:var(--surface);color:var(--t1);}
+.ni.on{background:var(--teal-d);color:var(--teal);border:1px solid rgba(0,196,180,.18);}
+.ni.em-nav{background:var(--red-d);color:var(--red2);border:1px solid rgba(255,61,61,.15);animation:em-glow 3s ease-in-out infinite;}
+.ni.em-nav:hover,.ni.em-nav.on{background:rgba(255,61,61,.18);border-color:var(--red);}
+@keyframes em-glow{0%,100%{box-shadow:none;}50%{box-shadow:0 0 14px rgba(255,61,61,.2);}}
+.ni-icon{font-size:16px;min-width:18px;text-align:center;}
+.ni-badge{margin-right:auto;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;}
+.nb-teal{background:var(--teal-d);color:var(--teal);}
+.nb-red{background:var(--red-d);color:var(--red2);}
+.nb-amber{background:var(--amber-d);color:var(--amber);}
+.nb-green{background:var(--green-d);color:var(--green);}
+
+.sb-footer{padding:12px;border-top:1px solid var(--border);}
+.user-card{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:9px 11px;cursor:pointer;transition:all .2s;}
+.user-card:hover{border-color:var(--teal);}
+.uc-av{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+.uc-name{font-size:12px;font-weight:700;}
+.uc-role{font-size:10px;color:var(--t3);}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 22px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar.em-mode{background:linear-gradient(90deg,rgba(255,61,61,.06),var(--bg2));border-bottom-color:rgba(255,61,61,.18);}
+.tb-title h1{font-size:16px;font-weight:900;}
+.tb-title p{font-size:10.5px;color:var(--t3);}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.tb-btn{width:36px;height:36px;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .2s;position:relative;}
+.tb-btn:hover{border-color:var(--teal);color:var(--teal);}
+.tb-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg2);}
+.tb-search{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:0 12px;height:36px;transition:all .2s;}
+.tb-search:focus-within{border-color:var(--teal);}
+.tb-search input{background:none;border:none;color:var(--t1);font-family:var(--font);font-size:12.5px;width:180px;direction:rtl;}
+.tb-search input:focus{outline:none;}
+.tb-search input::placeholder{color:var(--t3);}
+.em-live-tag{display:flex;align-items:center;gap:6px;background:var(--red-d);border:1px solid rgba(255,61,61,.25);border-radius:var(--r3);padding:5px 11px;font-size:11.5px;font-weight:700;color:var(--red2);}
+.blink{animation:blink .8s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ── CONTENT ── */
+.content{padding:20px;flex:1;}
+
+/* ── GRIDS ── */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.g21{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:16px;}
+
+/* ── KPI CARD ── */
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;transition:all .25s;cursor:default;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.kpi.teal::before{background:linear-gradient(90deg,var(--teal),var(--teal2));}
+.kpi.amber::before{background:linear-gradient(90deg,var(--amber),var(--amber2));}
+.kpi.green::before{background:linear-gradient(90deg,var(--green),var(--green2));}
+.kpi.red::before{background:linear-gradient(90deg,var(--red),var(--red2));}
+.kpi.blue::before{background:linear-gradient(90deg,var(--blue),#60a5fa);}
+.kpi.purple::before{background:linear-gradient(90deg,var(--purple),#c084fc);}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.kpi-ic{font-size:24px;margin-bottom:8px;}
+.kpi-val{font-size:24px;font-weight:900;line-height:1;}
+.kpi-lbl{font-size:11px;color:var(--t2);margin-top:4px;}
+.kpi-ch{font-size:10.5px;font-weight:700;margin-top:5px;}
+.kpi-ch.up{color:var(--green);}
+.kpi-ch.dn{color:var(--red2);}
+.kpi-ch.neu{color:var(--amber);}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.card-h{padding:13px 16px 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:800;}
+.card-b{padding:16px;}
+.card-b0{padding:0;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:9px 13px;text-align:right;font-size:10.5px;font-weight:700;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;background:var(--bg3);}
+.tbl td{padding:11px 13px;font-size:12.5px;border-bottom:1px solid var(--border);}
+.tbl tbody tr:last-child td{border-bottom:none;}
+.tbl tbody tr:hover{background:rgba(255,255,255,.015);}
+.tbl tbody tr.row-em{background:var(--red-d);}
+.tbl tbody tr.row-done{opacity:.6;}
+
+/* ── BADGE ── */
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.bdg-green{background:var(--green-d);color:var(--green);}
+.bdg-amber{background:var(--amber-d);color:var(--amber);}
+.bdg-red{background:var(--red-d);color:var(--red2);}
+.bdg-teal{background:var(--teal-d);color:var(--teal);}
+.bdg-blue{background:var(--blue-d);color:var(--blue);}
+.bdg-purple{background:var(--purple-d);color:var(--purple);}
+.bdg-pink{background:var(--pink-d);color:var(--pink);}
+.bdg-gray{background:var(--t4);color:var(--t3);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:var(--r2);border:none;font-family:var(--font);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s;width:100%;}
+.btn-teal{background:linear-gradient(135deg,var(--teal),#009d96);color:var(--bg);box-shadow:0 4px 18px var(--teal-g);}
+.btn-teal:hover{box-shadow:0 6px 28px rgba(0,196,180,.42);transform:translateY(-1px);}
+.btn-red{background:linear-gradient(135deg,var(--red),#c80000);color:#fff;box-shadow:0 4px 18px var(--red-g);}
+.btn-red:hover{box-shadow:0 6px 28px rgba(255,61,61,.46);transform:translateY(-1px);}
+.btn-amber{background:linear-gradient(135deg,var(--amber),#d08000);color:var(--bg);}
+.btn-green{background:linear-gradient(135deg,var(--green),#009960);color:var(--bg);}
+.btn-outline{background:var(--surface2);border:1.5px solid var(--border2);color:var(--t2);}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--t2);width:auto;}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal);}
+.btn-sm{padding:7px 12px;font-size:11.5px;}
+.btn-xs{padding:5px 9px;font-size:11px;}
+.btn:active{transform:scale(.97);}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.btn-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+/* ── FORM ── */
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px;}
+.fi,.fs,.fta{width:100%;background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r3);padding:10px 13px;color:var(--t1);font-family:var(--font);font-size:13px;direction:rtl;transition:all .2s;}
+.fi:focus,.fs:focus,.fta:focus{outline:none;border-color:var(--teal);background:rgba(0,196,180,.04);box-shadow:0 0 0 3px rgba(0,196,180,.1);}
+.fi::placeholder{color:var(--t3);}
+.fta{resize:vertical;min-height:72px;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.on{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow2);animation:min .32s cubic-bezier(.34,1.56,.64,1);}
+.modal.wide{max-width:760px;}
+.modal.em{border-color:rgba(255,61,61,.28);box-shadow:0 24px 80px rgba(255,61,61,.12);}
+@keyframes min{from{opacity:0;transform:scale(.88) translateY(24px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal-h{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-title{font-size:15px;font-weight:800;}
+.modal-x{width:28px;height:28px;border-radius:var(--r3);border:none;background:var(--surface2);color:var(--t2);cursor:pointer;font-size:15px;transition:all .2s;}
+.modal-x:hover{background:var(--red-d);color:var(--red);}
+.modal-b{padding:18px 20px;}
+.modal-f{padding:13px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;}
+
+/* ── TOGGLE ── */
+.tog-wrap{display:flex;align-items:center;justify-content:space-between;background:#f0f4f3;border:1px solid rgba(26,107,90,.15);border-radius:var(--r3);padding:11px 14px;margin-bottom:8px;}
+.tog-info p{font-size:12.5px;font-weight:700;color:#1a2e2a;}
+.tog-info span{font-size:10.5px;color:#6b8a84;}
+.tog{position:relative;width:44px;height:24px;flex-shrink:0;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-sl{position:absolute;inset:0;background:#ccc;border-radius:24px;cursor:pointer;border:1.5px solid #bbb;transition:all .3s;}
+.tog-sl::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:50%;transform:translateY(-50%);background:#fff;border-radius:50%;transition:all .3s;}
+.tog input:checked+.tog-sl{background:#1a6b5a;border-color:#1a6b5a;box-shadow:0 0 10px rgba(26,107,90,.25);}
+.tog input:checked+.tog-sl::before{transform:translate(20px,-50%);background:#fff;}
+.tog.red input:checked+.tog-sl{background:#c0392b;border-color:#c0392b;box-shadow:0 0 10px rgba(192,57,43,.25);}
+.tog.amber input:checked+.tog-sl{background:#e8a020;border-color:#e8a020;}
+
+/* ── PATIENT WORKFLOW STATUS ── */
+.wf-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.wf-waiting{background:#fef9ed;color:#c87f0a;border:1px solid #fde68a;}
+.wf-checkin{background:#eaf4fc;color:#1a6b9a;border:1px solid #bde0f5;}
+.wf-inprog{background:#e8f8f0;color:#1a8a50;border:1px solid #a7f3d0;}
+.wf-done{background:#e8f5f2;color:#1a6b5a;border:1px solid rgba(26,107,90,.2);}
+.wf-noshow{background:#fef0ef;color:#c0392b;border:1px solid #fecaca;}
+.wf-cancel{background:#f4f4f4;color:#888;border:1px solid #ddd;}
+.wf-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;}
+
+/* ── QUICK ACTION BAR ── */
+.qab{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding:13px 16px;background:#fff;border-radius:var(--r);border:1px solid rgba(26,107,90,.12);box-shadow:0 2px 12px rgba(15,74,61,.08);}
+.qa-btn{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:var(--r2);border:1.5px solid rgba(26,107,90,.2);background:#f0f4f3;color:#1a2e2a;font-family:var(--font);font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.qa-btn:hover{border-color:var(--teal);color:var(--teal);background:#e8f5f2;}
+.qa-btn.qa-primary{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 4px 16px rgba(26,107,90,.3);}
+.qa-btn.qa-primary:hover{box-shadow:0 6px 24px rgba(26,107,90,.42);}
+.qa-btn.qa-red{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 4px 16px rgba(192,57,43,.3);}
+.qa-btn.qa-amber{border-color:rgba(232,160,32,.4);color:#c87f0a;background:#fef9ed;}
+.qa-btn.qa-amber:hover{background:#fef0d0;}
+
+/* ── SEARCH BOX ── */
+.search-box{position:relative;margin-bottom:14px;}
+.search-box input{width:100%;background:#fff;border:1.5px solid rgba(26,107,90,.2);border-radius:var(--r2);padding:10px 14px 10px 38px;color:#1a2e2a;font-family:var(--font);font-size:13px;direction:rtl;transition:all .2s;}
+.search-box input:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(26,107,90,.1);}
+.search-box input::placeholder{color:#8aaa9f;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:#8aaa9f;}
+
+/* ── AVATAR ── */
+.av{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+.av-lg{width:44px;height:44px;border-radius:12px;font-size:17px;}
+.av-xl{width:60px;height:60px;border-radius:16px;font-size:24px;}
+
+/* ── RATING STARS ── */
+.stars{display:flex;gap:2px;}
+.star{font-size:13px;cursor:pointer;transition:transform .1s;}
+.star:hover{transform:scale(1.2);}
+.star.on{color:var(--amber);}
+.star.off{color:var(--t3);}
+
+/* ── LIVE QUEUE DISPLAY ── */
+.queue-live{background:linear-gradient(160deg,#071820,#0a2030);border:1px solid var(--border2);border-radius:var(--r);padding:22px;text-align:center;position:relative;overflow:hidden;}
+.queue-live::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(0,196,180,.12) 0%,transparent 70%);pointer-events:none;}
+.ql-label{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--teal);text-transform:uppercase;margin-bottom:6px;}
+.ql-num{font-size:80px;font-weight:900;line-height:1;background:linear-gradient(135deg,#fff,var(--teal3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px var(--teal-g));}
+.ql-name{font-size:18px;font-weight:700;color:var(--t1);margin-top:4px;}
+.ql-sub{font-size:12px;color:var(--t2);margin-top:3px;}
+
+/* ── PROGRESS BAR ── */
+.prog{background:var(--bg3);border-radius:20px;height:6px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;border-radius:20px;transition:width .8s ease;}
+.prog-fill.teal{background:linear-gradient(90deg,var(--teal),var(--teal2));}
+.prog-fill.amber{background:linear-gradient(90deg,var(--amber),var(--amber2));}
+.prog-fill.red{background:linear-gradient(90deg,var(--red),var(--red2));}
+.prog-fill.green{background:linear-gradient(90deg,var(--green),var(--green2));}
+
+/* ── PAYMENT CARDS ── */
+.pay-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.pay-opt{background:var(--bg3);border:2px solid var(--border);border-radius:var(--r2);padding:12px 8px;text-align:center;cursor:pointer;transition:all .2s;}
+.pay-opt:hover{border-color:var(--teal);}
+.pay-opt.on{border-color:var(--teal);background:var(--teal-d);}
+.pay-opt .po-ic{font-size:22px;margin-bottom:4px;}
+.pay-opt .po-nm{font-size:11px;font-weight:700;color:var(--t1);}
+.pay-opt .po-sub{font-size:9.5px;color:var(--t3);margin-top:1px;}
+
+/* ── CHAT ── */
+.chat-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);height:220px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.chat-m{max-width:76%;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.5;}
+.chat-m.doc{background:var(--teal-d);border:1px solid rgba(0,196,180,.18);align-self:flex-end;border-radius:12px 12px 3px 12px;}
+.chat-m.pat{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-radius:12px 12px 12px 3px;}
+.chat-m .cm-meta{font-size:10px;color:var(--t3);margin-top:3px;}
+.chat-row{display:flex;gap:7px;}
+.chat-in{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r3);padding:9px 12px;color:var(--t1);font-family:var(--font);font-size:12.5px;direction:rtl;transition:all .2s;}
+.chat-in:focus{outline:none;border-color:var(--teal);}
+.chat-send{width:38px;height:38px;background:var(--teal);border:none;border-radius:var(--r3);color:var(--bg);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.chat-send:hover{box-shadow:0 0 14px var(--teal-g);}
+
+/* ── WA BUTTON ── */
+.wa-link{display:flex;align-items:center;gap:10px;background:rgba(37,211,102,.08);border:1.5px solid rgba(37,211,102,.22);border-radius:var(--r2);padding:12px 15px;color:#25d166;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;}
+.wa-link:hover{background:rgba(37,211,102,.15);border-color:rgba(37,211,102,.4);}
+
+/* ── STEPS ── */
+.steps{display:flex;gap:5px;margin-bottom:16px;}
+.step-b{flex:1;height:3px;border-radius:3px;background:var(--t4);transition:background .3s;}
+.step-b.done{background:var(--teal);}
+.step-b.active{background:rgba(0,196,180,.45);}
+
+/* ── TIMELINE / LOG ── */
+.timeline{position:relative;padding-right:18px;}
+.timeline::before{content:'';position:absolute;right:6px;top:0;bottom:0;width:2px;background:var(--border);}
+.tl-item{position:relative;padding-right:24px;margin-bottom:14px;}
+.tl-item::before{content:'';position:absolute;right:-1px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2.5px solid var(--bg2);}
+.tl-item.red::before{background:var(--red);}
+.tl-item.amber::before{background:var(--amber);}
+.tl-item.gray::before{background:var(--t3);}
+.tl-body{background:var(--bg3);border-radius:var(--r3);padding:10px 12px;}
+.tl-body p{font-size:12.5px;}
+.tl-body span{font-size:10.5px;color:var(--t3);margin-top:3px;display:block;}
+
+/* ── QR CODE ── */
+.qr-display{background:#fff;border-radius:12px;padding:14px;display:inline-flex;flex-direction:column;align-items:center;gap:6px;}
+.qr-display svg{width:120px;height:120px;}
+.qr-display p{font-size:10.5px;color:#334;font-weight:700;}
+
+/* ── ONLINE BOOKING PAGE ── */
+.booking-hero{background:linear-gradient(160deg,var(--bg2),var(--bg3) 50%,#0a2a20 100%);padding:40px 24px 80px;text-align:center;position:relative;overflow:hidden;}
+.booking-hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:60px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0;}
+.bh-tag{display:inline-flex;align-items:center;gap:6px;background:var(--green-d);border:1px solid rgba(0,214,143,.25);color:var(--green);font-size:11px;font-weight:700;padding:5px 13px;border-radius:30px;margin-bottom:14px;letter-spacing:.5px;}
+.bh-title{font-size:28px;font-weight:900;margin-bottom:6px;}
+.bh-sub{font-size:13px;color:var(--t2);}
+
+/* ── WAITLIST ── */
+.waitlist-item{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--border);}
+.waitlist-item:last-child{border-bottom:none;}
+.wl-pos{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+
+/* ── DASHBOARD MONEY CARD ── */
+.money-card{background:linear-gradient(135deg,#e8f5f2,#d4f0ea);border:1px solid rgba(26,107,90,.2);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;}
+.money-card::before{content:'';position:absolute;top:-30px;left:-30px;width:180px;height:180px;background:radial-gradient(circle,rgba(26,107,90,.06) 0%,transparent 70%);pointer-events:none;}
+.mc-label{font-size:10px;font-weight:700;color:#4a7a6e;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.mc-val{font-size:32px;font-weight:900;color:#1a6b5a;}
+.mc-sub{font-size:11px;color:#6b8a84;margin-top:3px;}
+.mc-change{font-size:11.5px;font-weight:700;margin-top:8px;color:#27ae60;}
+
+/* ── RETENTION / ANALYTICS ── */
+.analytics-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(26,107,90,.1);}
+.analytics-row:last-child{border-bottom:none;}
+.ar-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.ar-info{flex:1;}
+.ar-info .ar-name{font-size:12.5px;font-weight:700;color:#1a2e2a;}
+.ar-info .ar-sub{font-size:10.5px;color:#6b8a84;margin-top:1px;}
+.ar-val{font-size:14px;font-weight:800;}
+
+/* ── VOICE NOTE BUTTON ── */
+.voice-btn{display:flex;align-items:center;gap:8px;background:#f5eeff;border:1.5px solid #d8b4fe;border-radius:var(--r2);padding:11px 15px;color:#8e44ad;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .2s;width:100%;}
+.voice-btn:hover{background:#ede9fe;border-color:#c084fc;}
+.voice-btn.recording{background:#fef0ef;border-color:#fecaca;color:#c0392b;animation:rec-pulse 1s ease-in-out infinite;}
+@keyframes rec-pulse{0%,100%{box-shadow:none;}50%{box-shadow:0 0 14px rgba(192,57,43,.25);}}
+
+/* ── OFFLINE BANNER ── */
+.offline-banner{display:none;background:#fef9c3;border-bottom:2px solid #f59e0b;padding:8px 20px;text-align:center;font-size:12.5px;font-weight:700;color:#92400e;position:fixed;top:0;left:0;right:0;z-index:9999;}
+.offline-banner.show{display:block;}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:7px;align-items:center;z-index:9999;pointer-events:none;}
+.toast{background:#0f2e28;border:1px solid rgba(26,107,90,.3);color:#fff;padding:10px 20px;border-radius:40px;font-size:12.5px;font-weight:700;box-shadow:0 6px 28px rgba(0,0,0,.2);display:flex;align-items:center;gap:7px;white-space:nowrap;max-width:90vw;animation:tin .35s cubic-bezier(.34,1.56,.64,1) forwards,tout .3s ease 2.8s forwards;pointer-events:auto;}
+@keyframes tin{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes tout{to{opacity:0;transform:translateY(10px);}}
+.toast.good{background:#0f4a3d;}
+.toast.warn{background:#78400a;}
+.toast.err{background:#7f1d1d;}
+.toast.info{background:#1e3a5f;}
+
+/* MISC */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:rgba(26,107,90,.2);border-radius:3px;}
+.sep{height:1px;background:rgba(26,107,90,.1);margin:14px 0;}
+.sec-title{font-size:11px;font-weight:800;color:#6b8a84;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.empty-state{text-align:center;padding:40px;color:#6b8a84;}
+.empty-state .es-ic{font-size:44px;margin-bottom:10px;opacity:.35;}
+.empty-state p{font-size:12.5px;}
+
+/* PRINT — hide everything except invoice */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+  .sidebar,.topbar,.no-print,.modal-x,.mx,.modal-footer,.mf,
+  .overlay,.shell > .main > .topbar,
+  button:not(.print-show),
+  .tb-right,.tb-btn,.topbar-actions,
+  .qa-bar,.qab,.search-box,.tabs,
+  .kpi,.g4,.g3,.g2,.g21,
+  #mainTopbar{display:none!important;}
+  .main,.shell{margin:0!important;padding:0!important;display:block!important;}
+  .modal,.md{position:static!important;border:none!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;animation:none!important;}
+  .overlay,.mo{position:static!important;background:none!important;backdrop-filter:none!important;display:block!important;padding:0!important;}
+  body,html{background:#fff!important;color:#000!important;}
+  .inv-sheet *{color:inherit;}
+  .inv-head{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{transform:translateX(100%);}
+  .main{margin-right:0;}
+  .g4{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN OVERLAY
+     ══════════════════════════════════════ -->
+<div class="overlay on" id="loginOverlay" style="z-index:5000;">
+  <div class="modal" style="max-width:380px;text-align:center;padding:34px 28px;">
+    <div style="font-size:42px;margin-bottom:8px">🏥</div>
+    <div style="font-weight:900;font-size:18px;color:var(--teal);margin-bottom:2px">عيادة النيل</div>
+    <div style="font-size:12.5px;color:var(--t3);margin-bottom:22px">دخول الموظفين</div>
+    <div class="fg" style="text-align:right"><label>اسم المستخدم</label><input class="fi" id="login-user" placeholder="username" autocomplete="username"></div>
+    <div class="fg" style="text-align:right"><label>كلمة المرور</label><input class="fi" id="login-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn btn-teal btn-sm" style="width:100%;margin-top:6px;padding:12px" onclick="doLogin()">تسجيل الدخول</button>
+    <div id="loginMsg" style="margin-top:10px;font-size:12.5px;color:var(--red2);min-height:16px"></div>
+    <div style="margin-top:14px;font-size:12px;color:var(--t3)">مش موظف؟ <a href="/register.html" style="color:var(--teal2);font-weight:700;text-decoration:none">سجّل كمريض من هنا</a></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     OFFLINE BANNER
+     ══════════════════════════════════════ -->
+<div class="offline-banner" id="offlineBanner">
+  ⚠️ أنت غير متصل بالإنترنت — البيانات محفوظة محلياً وستتزامن عند العودة
+</div>
+
+<div class="shell">
+
+<!-- ══════════════════════════════════════
+     SIDEBAR
+     ══════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-icon">🏥</div>
+      <div><div class="sb-name">عيادة النيل</div><div class="sb-sub">النظام الشامل v2.0</div></div>
+    </div>
+    <div class="sb-role-pill" onclick="openModal('roleModal')">
+      <div class="role-dot admin" id="roleDot"></div>
+      <div class="role-name" id="roleName">مدير النظام</div>
+      <div class="role-change">تغيير ↓</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">الرئيسية</div>
+      <div class="ni on" onclick="gp('dashboard',this)"><span class="ni-icon">🏠</span>لوحة التحكم</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">العمليات اليومية</div>
+      <div class="ni" onclick="gp('reception',this)"><span class="ni-icon">💁</span>الاستقبال السريع<span class="ni-badge nb-amber">live</span></div>
+      <div class="ni" onclick="gp('patients',this)"><span class="ni-icon">👥</span>المرضى</div>
+      <div class="ni" onclick="gp('appointments',this)"><span class="ni-icon">📅</span>المواعيد<span class="ni-badge nb-teal" id="apptBadge">8</span></div>
+      <div class="ni" onclick="gp('queue',this)"><span class="ni-icon">🎫</span>الطابور الذكي<span class="ni-badge nb-green">live</span></div>
+      <div class="ni" onclick="gp('waitlist',this)"><span class="ni-icon">⏳</span>Waitlist<span class="ni-badge nb-amber" id="wlBadge">2</span></div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">المالية</div>
+      <div class="ni" onclick="gp('billing',this)"><span class="ni-icon">💰</span>الفوترة</div>
+      <div class="ni" onclick="gp('deposits',this)"><span class="ni-icon">💳</span>الديبوزت</div>
+      <div class="ni" onclick="gp('expenses',this)"><span class="ni-icon">📊</span>مصروفات الأطباء</div>
+      <div class="ni" onclick="gp('reports',this)"><span class="ni-icon">📈</span>التقارير</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">الكوادر والخدمات</div>
+      <div class="ni" onclick="gp('doctors',this)"><span class="ni-icon">👨‍⚕️</span>الأطباء</div>
+      <div class="ni" onclick="gp('lab',this)"><span class="ni-icon">🧪</span>المعمل</div>
+      <div class="ni" onclick="gp('inventory',this)"><span class="ni-icon">📦</span>المخزون</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">التسويق</div>
+      <div class="ni" onclick="gp('booking',this)"><span class="ni-icon">🌐</span>حجز أونلاين</div>
+      <div class="ni" onclick="gp('ratings',this)"><span class="ni-icon">⭐</span>التقييمات</div>
+      <div class="ni" onclick="gp('marketing',this)"><span class="ni-icon">📣</span>التسويق</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-sec-lbl">النظام</div>
+      <div class="ni" onclick="gp('logs',this)"><span class="ni-icon">📋</span>سجل الأنشطة</div>
+      <div class="ni" onclick="gp('settings',this)"><span class="ni-icon">⚙️</span>الإعدادات</div>
+      <div class="ni em-nav" onclick="gp('emergency',this)" id="emNav"><span class="ni-icon">🚨</span>الطوارئ<span class="ni-badge nb-red blink" id="emBadge">مغلق</span></div>
+    </div>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="user-card">
+      <div class="uc-av" style="background:linear-gradient(135deg,var(--teal),#006b64)">م</div>
+      <div><div class="uc-name">المدير العام</div><div class="uc-role">admin@clinic.com</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════
+     MAIN
+     ══════════════════════════════════════ -->
+<main class="main">
+  <div class="topbar" id="mainTopbar">
+    <div class="tb-title">
+      <h1 id="pgTitle">لوحة التحكم</h1>
+      <p id="pgSub">نظرة عامة — عيادة النيل</p>
+    </div>
+    <div class="tb-right">
+      <div class="tb-search">
+        <span>🔍</span>
+        <input placeholder="بحث بالاسم أو الموبايل..." id="globalSearch" oninput="globalSearchFn(this.value)"/>
+      </div>
+      <div id="emLiveTag" style="display:none" class="em-live-tag"><span class="blink">🔴</span>طوارئ مفتوحة</div>
+      <div class="tb-btn" onclick="openModal('notifModal')">🔔<div class="tb-dot"></div></div>
+      <div class="tb-btn" onclick="gp('doctorpanel',null)">👤</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div id="pg-dashboard">
+      <!-- Money cards -->
+      <div class="g4" style="margin-bottom:16px">
+        <div class="money-card">
+          <div class="mc-label">دخل النهارده</div>
+          <div class="mc-val" id="todayRev">18,450</div>
+          <div class="mc-sub">ج.م محصلة حتى الآن</div>
+          <div class="mc-change">↑ 23% عن أمس</div>
+        </div>
+        <div class="money-card" style="background:linear-gradient(135deg,var(--bg3),#1a1000)">
+          <div class="mc-label">متوسط الفاتورة</div>
+          <div class="mc-val" style="color:var(--amber)">342</div>
+          <div class="mc-sub">ج.م لكل مريض</div>
+          <div class="mc-change" style="color:var(--amber)">↑ 5% هذا الأسبوع</div>
+        </div>
+        <div class="money-card" style="background:linear-gradient(135deg,var(--bg3),#001a0a)">
+          <div class="mc-label">إيرادات الشهر</div>
+          <div class="mc-val" style="color:var(--green)">73,200</div>
+          <div class="mc-sub">ج.م — مايو 2025</div>
+          <div class="mc-change">↑ 12% عن أبريل</div>
+        </div>
+        <div class="money-card" style="background:linear-gradient(135deg,var(--bg3),#180010)">
+          <div class="mc-label">متأخرات</div>
+          <div class="mc-val" style="color:var(--red2)">4,200</div>
+          <div class="mc-sub">ج.م غير محصلة</div>
+          <div class="mc-change" style="color:var(--red2)">7 عملاء</div>
+        </div>
+      </div>
+
+      <div class="g4">
+        <div class="kpi teal"><div class="kpi-ic">👥</div><div class="kpi-val">247</div><div class="kpi-lbl">إجمالي المرضى</div><div class="kpi-ch up">↑ 12% هذا الشهر</div></div>
+        <div class="kpi amber"><div class="kpi-ic">📅</div><div class="kpi-val">14</div><div class="kpi-lbl">مواعيد اليوم</div><div class="kpi-ch neu">6 متبقية</div></div>
+        <div class="kpi green"><div class="kpi-ic">🔄</div><div class="kpi-val">68%</div><div class="kpi-lbl">Retention Rate</div><div class="kpi-ch up">↑ مرضى عائدون</div></div>
+        <div class="kpi red"><div class="kpi-ic">❌</div><div class="kpi-val">3</div><div class="kpi-lbl">No-show اليوم</div><div class="kpi-ch dn">↑ 1 عن أمس</div></div>
+      </div>
+
+      <div class="g21">
+        <!-- Today appointments live -->
+        <div class="card">
+          <div class="card-h">
+            <span class="card-title">📅 مواعيد اليوم — Live</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn-ghost btn btn-sm" onclick="gp('appointments',null)">عرض الكل</button>
+              <button class="btn btn-sm btn-teal" style="width:auto" onclick="openModal('newApptModal')">+ موعد</button>
+            </div>
+          </div>
+          <div style="overflow:auto">
+            <table class="tbl" id="todayApptsTbl">
+              <thead><tr><th>#</th><th>المريض</th><th>الطبيب</th><th>الوقت</th><th>الحالة</th><th>تسريع</th></tr></thead>
+              <tbody id="todayApptsBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Analytics -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-h"><span class="card-title">📊 أكتر الخدمات دخلاً</span></div>
+            <div class="card-b" style="padding:12px 14px">
+              <div class="analytics-row">
+                <div class="ar-icon" style="background:var(--teal-d)">🫀</div>
+                <div class="ar-info"><div class="ar-name">كشف قلب</div><div class="ar-sub">47 مريض هذا الشهر</div><div class="prog"><div class="prog-fill teal" style="width:85%"></div></div></div>
+                <div class="ar-val" style="color:var(--teal)">16,450<small style="font-size:9px"> ج.م</small></div>
+              </div>
+              <div class="analytics-row">
+                <div class="ar-icon" style="background:var(--amber-d)">🧪</div>
+                <div class="ar-info"><div class="ar-name">تحاليل دم</div><div class="ar-sub">120 تحليل</div><div class="prog"><div class="prog-fill amber" style="width:65%"></div></div></div>
+                <div class="ar-val" style="color:var(--amber)">9,600<small style="font-size:9px"> ج.م</small></div>
+              </div>
+              <div class="analytics-row">
+                <div class="ar-icon" style="background:var(--blue-d)">📡</div>
+                <div class="ar-info"><div class="ar-name">أشعة سونار</div><div class="ar-sub">38 حالة</div><div class="prog"><div class="prog-fill" style="width:45%;background:var(--blue)"></div></div></div>
+                <div class="ar-val" style="color:var(--blue)">11,400<small style="font-size:9px"> ج.م</small></div>
+              </div>
+            </div>
+          </div>
+          <!-- Retention -->
+          <div class="card">
+            <div class="card-h"><span class="card-title">🔄 تحليل Retention</span></div>
+            <div class="card-b" style="padding:12px 14px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:900;color:var(--green)">68%</div>
+                  <div style="font-size:10px;color:var(--t3);margin-top:2px">مرضى عائدون</div>
+                </div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:900;color:var(--teal)">4.2</div>
+                  <div style="font-size:10px;color:var(--t3);margin-top:2px">متوسط الزيارات</div>
+                </div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:900;color:var(--amber)">5</div>
+                  <div style="font-size:10px;color:var(--t3);margin-top:2px">أيام الضغط: خميس</div>
+                </div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:12px;text-align:center">
+                  <div style="font-size:22px;font-weight:900;color:var(--red2)">12%</div>
+                  <div style="font-size:10px;color:var(--t3);margin-top:2px">معدل No-show</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RECEPTION FAST PANEL ═══ -->
+    <div id="pg-reception" style="display:none">
+      <!-- Quick action bar -->
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('newApptModal')">➕ حجز جديد</button>
+        <button class="qa-btn" onclick="openModal('checkInModal')">✅ المريض وصل</button>
+        <button class="qa-btn" onclick="quickAction('inprog')">🚪 دخل عند الدكتور</button>
+        <button class="qa-btn" onclick="quickAction('done')">✓ خلص الكشف</button>
+        <button class="qa-btn qa-amber" onclick="quickAction('noshow')">❌ لم يحضر</button>
+        <button class="qa-btn qa-red" onclick="gp('emergency',null)">🚨 طوارئ</button>
+        <button class="qa-btn" onclick="openModal('printTicketModal')">🖨️ طباعة رقم دور</button>
+      </div>
+
+      <div class="g2">
+        <!-- Live queue -->
+        <div>
+          <div class="queue-live" style="margin-bottom:12px">
+            <div class="ql-label">الدور الحالي يُكشف</div>
+            <div class="ql-num" id="rec-cur-num">14</div>
+            <div class="ql-name" id="rec-cur-name">أحمد محمد السيد</div>
+            <div class="ql-sub" id="rec-cur-doc">د. عمرو طاهر — باطنة</div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px">
+            <button class="btn btn-teal" onclick="callNext()">📢 استدعاء التالي</button>
+            <button class="btn btn-outline" onclick="skipCurrent()">⏭ تخطي</button>
+            <button class="btn btn-outline" style="color:var(--red2)" onclick="markNoShow()">❌ غياب</button>
+          </div>
+          <!-- Waitlist alert -->
+          <div id="waitlistAlert" style="display:none;background:var(--amber-d);border:1px solid rgba(255,176,32,.25);border-radius:var(--r2);padding:11px 14px;margin-bottom:10px;font-size:12.5px;color:var(--amber);font-weight:700">
+            ⚡ انبسط فراغ — يتم إشعار Waitlist تلقائياً!
+          </div>
+        </div>
+        <!-- Today's list with search -->
+        <div class="card">
+          <div class="card-h">
+            <span class="card-title">قائمة اليوم</span>
+            <span class="bdg bdg-teal" id="todayCount">14 موعد</span>
+          </div>
+          <div style="padding:10px 12px;border-bottom:1px solid var(--border)">
+            <div class="search-box" style="margin-bottom:0">
+              <input placeholder="بحث سريع..." id="recSearch" oninput="filterRecList(this.value)"/>
+              <span class="search-icon">🔍</span>
+            </div>
+          </div>
+          <div style="overflow:auto;max-height:360px" id="recListWrap">
+            <table class="tbl" id="recListTbl">
+              <thead><tr><th>#</th><th>المريض</th><th>الوقت</th><th>الحالة</th><th>✓</th></tr></thead>
+              <tbody id="recListBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PATIENTS ═══ -->
+    <div id="pg-patients" style="display:none">
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('newPatientModal')">➕ مريض جديد</button>
+        <button class="qa-btn" onclick="openModal('newApptModal')">📅 حجز موعد</button>
+        <button class="qa-btn" onclick="exportData('patients')">📥 تصدير Excel</button>
+      </div>
+      <div class="search-box">
+        <input placeholder="بحث بالاسم أو الموبايل أو أي جزء..." id="patSearch" oninput="filterPatients(this.value)"/>
+        <span class="search-icon">🔍</span>
+      </div>
+      <div class="card">
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead><tr><th>الكود</th><th>المريض</th><th>الموبايل</th><th>العمر</th><th>الدم</th><th>الزيارات</th><th>آخر زيارة</th><th>الحالة</th><th>إجراء</th></tr></thead>
+            <tbody id="patientsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ APPOINTMENTS ═══ -->
+    <div id="pg-appointments" style="display:none">
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('newApptModal')">➕ موعد جديد</button>
+        <button class="qa-btn qa-amber" onclick="filterAppts('today')">📅 اليوم</button>
+        <button class="qa-btn" onclick="filterAppts('week')">📆 هذا الأسبوع</button>
+        <button class="qa-btn" onclick="filterAppts('all')">🗓️ الكل</button>
+        <button class="qa-btn" onclick="filterAppts('noshow')">❌ No-show</button>
+      </div>
+      <div class="card">
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>المريض</th><th>الطبيب</th><th>الخدمة</th><th>التاريخ</th><th>الوقت</th><th>الديبوزت</th><th>الحالة</th><th>Workflow</th><th>إجراء</th></tr></thead>
+            <tbody id="apptsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ QUEUE ═══ -->
+    <div id="pg-queue" style="display:none">
+      <div class="g2">
+        <div>
+          <div class="queue-live" style="margin-bottom:14px">
+            <div class="ql-label">يُكشف الآن — رقم</div>
+            <div class="ql-num" id="q-cur">14</div>
+            <div class="ql-name" id="q-name">أحمد محمد السيد</div>
+            <div class="ql-sub">د. عمرو طاهر · متوقع ينتهي 9:47</div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-title">⏱️ إحصاءات الطابور</span></div>
+            <div class="card-b">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:11px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--teal)" id="q-waiting">9</div><div style="font-size:10px;color:var(--t3)">ينتظرون</div></div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:11px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--amber)">7</div><div style="font-size:10px;color:var(--t3)">دقيقة/مريض</div></div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:11px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--green)" id="q-done">13</div><div style="font-size:10px;color:var(--t3)">أنهوا</div></div>
+                <div style="background:var(--bg3);border-radius:var(--r3);padding:11px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--red2)">3</div><div style="font-size:10px;color:var(--t3)">No-show</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">📋 الطابور الكامل</span><button class="btn-ghost btn btn-sm" onclick="openModal('addQueueModal')">+ إضافة</button></div>
+          <div style="overflow:auto;max-height:440px">
+            <table class="tbl">
+              <thead><tr><th>#</th><th>المريض</th><th>الطبيب</th><th>التوقع</th><th>الحالة</th><th>إجراء</th></tr></thead>
+              <tbody id="queueBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ WAITLIST ═══ -->
+    <div id="pg-waitlist" style="display:none">
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h">
+          <span class="card-title">⏳ قائمة الانتظار (Waitlist)</span>
+          <button class="btn btn-teal btn-sm" style="width:auto" onclick="openModal('addWaitlistModal')">+ إضافة</button>
+        </div>
+        <div style="padding:12px 14px;background:var(--amber-d);border-bottom:1px solid rgba(255,176,32,.2);font-size:12px;color:var(--amber);font-weight:700">
+          ⚡ لما حد يلغي موعده — السيستم يبعت إشعار واتساب للأول في القائمة تلقائياً
+        </div>
+        <div id="waitlistBody"></div>
+      </div>
+    </div>
+
+    <!-- ═══ BILLING ═══ -->
+    <div id="pg-billing" style="display:none">
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('newInvoiceModal')">➕ فاتورة جديدة</button>
+        <button class="qa-btn" onclick="openModal('invoicePreviewModal')">🖨️ معاينة فاتورة</button>
+        <button class="qa-btn" onclick="exportData('invoices')">📥 تصدير</button>
+      </div>
+      <div class="g3" style="margin-bottom:14px">
+        <div class="kpi teal"><div class="kpi-ic">💰</div><div class="kpi-val">73,200</div><div class="kpi-lbl">إيرادات الشهر (ج.م)</div><div class="kpi-ch up">↑ 12%</div></div>
+        <div class="kpi amber"><div class="kpi-ic">⏳</div><div class="kpi-val">4,200</div><div class="kpi-lbl">متأخرات (ج.م)</div><div class="kpi-ch dn">7 عملاء</div></div>
+        <div class="kpi green"><div class="kpi-ic">🧾</div><div class="kpi-val">214</div><div class="kpi-lbl">فواتير هذا الشهر</div><div class="kpi-ch up">↑ 8%</div></div>
+      </div>
+      <div class="card">
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>المريض</th><th>الخدمات</th><th>الإجمالي</th><th>الديبوزت</th><th>المحصل</th><th>الطريقة</th><th>التاريخ</th><th>الحالة</th><th>طباعة</th></tr></thead>
+            <tbody id="billingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DEPOSITS ═══ -->
+    <div id="pg-deposits" style="display:none">
+      <div class="g3" style="margin-bottom:14px">
+        <div class="kpi teal"><div class="kpi-ic">✅</div><div class="kpi-val">12</div><div class="kpi-lbl">مؤكد</div></div>
+        <div class="kpi amber"><div class="kpi-ic">⏳</div><div class="kpi-val">5</div><div class="kpi-lbl">معلق التأكيد</div></div>
+        <div class="kpi green"><div class="kpi-ic">💰</div><div class="kpi-val">8,400</div><div class="kpi-lbl">إجمالي محصل (ج.م)</div></div>
+      </div>
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('depositModal')">💳 ديبوزت جديد</button>
+        <button class="qa-btn" onclick="filterDeposits('pending')">⏳ المعلقة</button>
+        <button class="qa-btn" onclick="filterDeposits('all')">📋 الكل</button>
+      </div>
+      <div class="card">
+        <div style="overflow:auto">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>المريض</th><th>الموعد</th><th>المبلغ</th><th>الطريقة</th><th>كود التأكيد</th><th>الحالة</th><th>تواصل</th></tr></thead>
+            <tbody id="depositsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EXPENSES ═══ -->
+    <div id="pg-expenses" style="display:none">
+      <div class="g4" style="margin-bottom:16px">
+        <div class="kpi teal"><div class="kpi-ic">💵</div><div class="kpi-val">73,200</div><div class="kpi-lbl">الإيرادات</div></div>
+        <div class="kpi red"><div class="kpi-ic">💸</div><div class="kpi-val">38,600</div><div class="kpi-lbl">المصروفات</div></div>
+        <div class="kpi green"><div class="kpi-ic">📈</div><div class="kpi-val">34,600</div><div class="kpi-lbl">صافي الربح</div></div>
+        <div class="kpi amber"><div class="kpi-ic">🏆</div><div class="kpi-val">47%</div><div class="kpi-lbl">هامش الربح</div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><span class="card-title">👨‍⚕️ تفاصيل مصروفات الأطباء</span><button class="btn btn-teal btn-sm" style="width:auto" onclick="openModal('addExpenseModal')">+ بند</button></div>
+        <div id="doctorExpenseDetail"></div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div id="pg-reports" style="display:none">
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="genReport('daily')">📅 تقرير اليوم</button>
+        <button class="qa-btn" onclick="genReport('weekly')">📆 أسبوعي</button>
+        <button class="qa-btn" onclick="genReport('monthly')">🗓️ شهري</button>
+        <button class="qa-btn" onclick="genReport('closing')">🔒 تقرير التقفيل</button>
+        <button class="qa-btn qa-amber" onclick="window.print()">🖨️ طباعة</button>
+      </div>
+      <div class="g4">
+        <div class="kpi teal"><div class="kpi-ic">📅</div><div class="kpi-val">الأربعاء</div><div class="kpi-lbl">أكثر أيام الضغط</div><div class="kpi-ch">14 مريض متوسط</div></div>
+        <div class="kpi amber"><div class="kpi-ic">🩺</div><div class="kpi-val">كشف قلب</div><div class="kpi-lbl">أكثر خدمة طلباً</div><div class="kpi-ch">47 مريض/شهر</div></div>
+        <div class="kpi green"><div class="kpi-ic">🔄</div><div class="kpi-val">68%</div><div class="kpi-lbl">Retention Rate</div><div class="kpi-ch up">↑ 5% عن الشهر اللي فات</div></div>
+        <div class="kpi red"><div class="kpi-ic">❌</div><div class="kpi-val">12%</div><div class="kpi-lbl">معدل No-show</div><div class="kpi-ch dn">↑ 2% خطر</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-title">📊 أكثر أيام الضغط</span></div>
+          <div class="card-b">
+            <div id="pressureDays"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">👥 مصادر المرضى</span></div>
+          <div class="card-b">
+            <div id="patientSources"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DOCTORS ═══ -->
+    <div id="pg-doctors" style="display:none">
+      <div class="qab">
+        <button class="qa-btn qa-primary" onclick="openModal('newDoctorModal')">➕ طبيب جديد</button>
+        <button class="qa-btn" onclick="openModal('payrollModal')">💵 إعداد الرواتب</button>
+      </div>
+      <div id="doctorsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px"></div>
+    </div>
+
+    <!-- ═══ RATINGS ═══ -->
+    <div id="pg-ratings" style="display:none">
+      <div class="g3" style="margin-bottom:14px">
+        <div class="kpi teal"><div class="kpi-ic">⭐</div><div class="kpi-val">4.7</div><div class="kpi-lbl">متوسط التقييم</div></div>
+        <div class="kpi amber"><div class="kpi-ic">📝</div><div class="kpi-val">86</div><div class="kpi-lbl">إجمالي التقييمات</div></div>
+        <div class="kpi green"><div class="kpi-ic">😊</div><div class="kpi-val">94%</div><div class="kpi-lbl">رضا المرضى</div></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="card-title">⭐ آخر التقييمات</span><button class="btn btn-ghost btn-sm">إرسال طلب تقييم</button></div>
+        <div id="ratingsBody" style="padding:0">
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ BOOKING PAGE ═══ -->
+    <div id="pg-booking" style="display:none">
+      <div style="max-width:600px;margin:0 auto">
+        <div class="booking-hero">
+          <div class="bh-tag"><span class="blink">🟢</span> متاح للحجز الآن</div>
+          <div class="bh-title">د. عمرو طاهر</div>
+          <div style="font-size:14px;color:var(--teal);font-weight:700;margin-top:4px">باطنة وقلب · القاهرة</div>
+          <div class="bh-sub" style="margin-top:8px">احجز موعدك أونلاين وشوف دورك مباشرة</div>
+        </div>
+        <div style="padding:0 16px 24px;margin-top:-20px;display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-h"><span class="card-title">📅 المواعيد المتاحة</span></div>
+            <div class="card-b">
+              <div id="availableSlots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-title">👤 بياناتك</span></div>
+            <div class="card-b">
+              <div class="fg"><label>الاسم الكامل</label><input class="fi" id="ob-name" placeholder="محمد أحمد..."/></div>
+              <div class="fg"><label>الموبايل</label><input class="fi" id="ob-phone" type="tel" placeholder="01xxxxxxxxx"/></div>
+              <button class="btn btn-teal" onclick="confirmOnlineBooking()">🎟️ احجز وخد دورك</button>
+            </div>
+          </div>
+          <!-- QR -->
+          <div class="card" style="text-align:center">
+            <div class="card-h"><span class="card-title">📱 QR Code العيادة</span></div>
+            <div class="card-b">
+              <div style="display:flex;align-items:center;gap:20px">
+                <div class="qr-display">
+                  <svg viewBox="0 0 100 100">
+                    <rect width="100" height="100" fill="white"/>
+                    <rect x="5" y="5" width="35" height="35" rx="3" fill="none" stroke="#0a2030" stroke-width="3"/>
+                    <rect x="10" y="10" width="25" height="25" rx="1" fill="#0a2030"/>
+                    <rect x="60" y="5" width="35" height="35" rx="3" fill="none" stroke="#0a2030" stroke-width="3"/>
+                    <rect x="65" y="10" width="25" height="25" rx="1" fill="#0a2030"/>
+                    <rect x="5" y="60" width="35" height="35" rx="3" fill="none" stroke="#0a2030" stroke-width="3"/>
+                    <rect x="10" y="65" width="25" height="25" rx="1" fill="#0a2030"/>
+                    <rect x="50" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="58" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="66" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="74" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="82" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="90" y="48" width="6" height="6" fill="#0a2030"/>
+                    <rect x="50" y="56" width="6" height="6" fill="#0a2030"/>
+                    <rect x="66" y="56" width="6" height="6" fill="#0a2030"/>
+                    <rect x="82" y="56" width="6" height="6" fill="#0a2030"/>
+                    <rect x="50" y="64" width="6" height="6" fill="#0a2030"/>
+                    <rect x="58" y="64" width="6" height="6" fill="#0a2030"/>
+                    <rect x="74" y="64" width="6" height="6" fill="#0a2030"/>
+                    <rect x="90" y="64" width="6" height="6" fill="#0a2030"/>
+                    <rect x="50" y="72" width="6" height="6" fill="#0a2030"/>
+                    <rect x="66" y="72" width="6" height="6" fill="#0a2030"/>
+                    <rect x="82" y="72" width="6" height="6" fill="#0a2030"/>
+                    <rect x="50" y="80" width="6" height="6" fill="#0a2030"/>
+                    <rect x="58" y="80" width="6" height="6" fill="#0a2030"/>
+                    <rect x="66" y="80" width="6" height="6" fill="#0a2030"/>
+                    <rect x="82" y="80" width="6" height="6" fill="#0a2030"/>
+                    <rect x="90" y="80" width="6" height="6" fill="#0a2030"/>
+                    <rect x="50" y="88" width="6" height="6" fill="#0a2030"/>
+                    <rect x="74" y="88" width="6" height="6" fill="#0a2030"/>
+                    <rect x="90" y="88" width="6" height="6" fill="#0a2030"/>
+                  </svg>
+                  <p>clinic.nile/book</p>
+                </div>
+                <div style="flex:1;text-align:right">
+                  <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">امسح الـ QR</div>
+                  <div style="font-size:12px;color:var(--t2);line-height:1.7">حطّه في العيادة — أي مريض يمسحه يحجز مباشرة من موبايله</div>
+                  <button class="btn btn-outline btn-sm" style="margin-top:10px;width:auto" onclick="toast('📥 تم تحميل QR Code','good')">📥 تحميل QR</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LOGS ═══ -->
+    <div id="pg-logs" style="display:none">
+      <div class="qab">
+        <button class="qa-btn" onclick="filterLogs('all')">📋 الكل</button>
+        <button class="qa-btn" onclick="filterLogs('booking')">📅 حجوزات</button>
+        <button class="qa-btn" onclick="filterLogs('cancel')">❌ إلغاءات</button>
+        <button class="qa-btn" onclick="filterLogs('edit')">✏️ تعديلات</button>
+        <button class="qa-btn" onclick="filterLogs('billing')">💰 مالية</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="card-title">📋 سجل كل الأنشطة</span><span style="font-size:11px;color:var(--t3)">كل تعديل بيتسجل تلقائي</span></div>
+        <div class="card-b">
+          <div class="timeline" id="logsTimeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div id="pg-settings" style="display:none">
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-title">🏥 بيانات العيادة</span></div>
+          <div class="card-b">
+            <div class="fg"><label>اسم العيادة</label><input class="fi" value="عيادة النيل"/></div>
+            <div class="fg"><label>العنوان</label><input class="fi" value="القاهرة — مصر الجديدة"/></div>
+            <div class="fg"><label>الهاتف</label><input class="fi" value="01000000000"/></div>
+            <div class="fg"><label>البريد الإلكتروني</label><input class="fi" value="info@nile-clinic.com"/></div>
+            <button class="btn btn-teal btn-sm">💾 حفظ</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">🔔 إعدادات التنبيهات</span></div>
+          <div class="card-b">
+            <div class="tog-wrap"><div class="tog-info"><p>تذكير المريض قبل الموعد</p><span>واتساب قبل 24 ساعة</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>طلب تأكيد الحضور</p><span>زر تأكيد في الواتساب</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>رسالة متابعة بعد الكشف</p><span>"عامل إيه؟" بعد 24 ساعة</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>تنبيه Waitlist تلقائي</p><span>لو حد لغى — يتنبه التالي</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>تقرير يومي تلقائي</p><span>ملخص آخر النهار</span></div><label class="tog"><input type="checkbox"><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>Backup تلقائي</p><span>كل يوم الساعة 2 صبح</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">💵 Pricing ديناميكي</span></div>
+          <div class="card-b">
+            <div class="tog-wrap"><div class="tog-info"><p>سعر مختلف في الذروة</p><span>9 ص — 12 ظهر يتضاعف 20%</span></div><label class="tog"><input type="checkbox"><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>خصم في الأوقات الهادية</p><span>خصم 15% بعد 3 عصر</span></div><label class="tog"><input type="checkbox"><div class="tog-sl"></div></label></div>
+            <div class="tog-wrap"><div class="tog-info"><p>سعر مستعجل</p><span>+50% للكشف العاجل</span></div><label class="tog"><input type="checkbox"><div class="tog-sl"></div></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">🔐 إدارة Roles</span></div>
+          <div class="card-b">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:var(--r3);padding:11px 13px">
+                <div style="display:flex;align-items:center;gap:8px"><div class="role-dot admin"></div><span style="font-size:13px;font-weight:700">مدير النظام</span></div>
+                <span style="font-size:11px;color:var(--t3)">كل الصلاحيات</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:var(--r3);padding:11px 13px">
+                <div style="display:flex;align-items:center;gap:8px"><div class="role-dot doctor"></div><span style="font-size:13px;font-weight:700">طبيب</span></div>
+                <span style="font-size:11px;color:var(--t3)">مرضى + معمل + ملاحظات</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg3);border-radius:var(--r3);padding:11px 13px">
+                <div style="display:flex;align-items:center;gap:8px"><div class="role-dot reception"></div><span style="font-size:13px;font-weight:700">استقبال</span></div>
+                <span style="font-size:11px;color:var(--t3)">حجز + طابور + فواتير</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="userMgmtCard" style="display:none">
+          <div class="card-h"><span class="card-title">👥 إضافة حساب موظف جديد</span></div>
+          <div class="card-b">
+            <div class="fg"><label>اسم الموظف</label><input class="fi" id="um-name" placeholder="مثال: د. محمد علي"></div>
+            <div class="fg"><label>اسم المستخدم (للدخول)</label><input class="fi" id="um-username" placeholder="مثال: dr_mohamed"></div>
+            <div class="fg"><label>كلمة المرور</label><input class="fi" id="um-password" type="text" placeholder="كلمة مرور قوية"></div>
+            <div class="fg"><label>الدور</label>
+              <select class="fs" id="um-role">
+                <option value="doctor">طبيب</option>
+                <option value="receptionist">استقبال</option>
+                <option value="admin">مدير</option>
+              </select>
+            </div>
+            <button class="btn btn-teal btn-sm" onclick="createStaffAccount()">➕ إنشاء الحساب</button>
+            <div id="umMsg" style="margin-top:8px;font-size:12px;min-height:16px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ EMERGENCY ═══ -->
+    <div id="pg-emergency" style="display:none">
+      <div style="background:linear-gradient(135deg,rgba(255,61,61,.08),transparent);border:1px solid rgba(255,61,61,.18);border-radius:var(--r);padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:14px">
+        <div style="font-size:34px;animation:em-glow 1s ease-in-out infinite">🚨</div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:900;color:var(--red2)">وحدة الطوارئ</div><div style="font-size:12px;color:var(--t2);margin-top:3px">نظام مستقل — حسابات وفواتير وتقارير منفصلة</div></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:12.5px;font-weight:700;color:var(--t2)" id="emStatusTxt">مغلقة</span>
+          <label class="tog red"><input type="checkbox" id="emToggle" onchange="toggleEM(this)"><div class="tog-sl"></div></label>
+        </div>
+      </div>
+      <div class="g4" style="margin-bottom:16px">
+        <div class="kpi red"><div class="kpi-ic">🚑</div><div class="kpi-val" id="em-cases">0</div><div class="kpi-lbl">حالات اليوم</div></div>
+        <div class="kpi amber"><div class="kpi-ic">💰</div><div class="kpi-val" id="em-rev">0</div><div class="kpi-lbl">إيرادات (ج.م)</div></div>
+        <div class="kpi teal"><div class="kpi-ic">💳</div><div class="kpi-val" id="em-dep">0</div><div class="kpi-lbl">ديبوزتات (ج.م)</div></div>
+        <div class="kpi green"><div class="kpi-ic">📋</div><div class="kpi-val" id="em-inv">0</div><div class="kpi-lbl">فواتير</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-title" style="color:var(--red2)">🚨 حجز طارئ جديد</span></div>
+          <div class="card-b">
+            <div class="fg"><label>اسم المريض</label><input class="fi" id="em-pname" placeholder="الاسم الكامل..."/></div>
+            <div class="fg"><label>الموبايل</label><input class="fi" id="em-phone" type="tel" placeholder="01xxxxxxxxx"/></div>
+            <div class="fg"><label>الحالة الطارئة</label><textarea class="fta" id="em-complaint" placeholder="اكتب الحالة..."></textarea></div>
+            <div class="fg"><label>الأولوية</label>
+              <select class="fs" id="em-priority">
+                <option>🔴 حرج — فوري</option>
+                <option>🟠 عاجل — خلال ساعة</option>
+                <option>🟡 متوسط — خلال ساعتين</option>
+              </select>
+            </div>
+            <button class="btn btn-red" onclick="openModal('emDepositModal')">🚨 متابعة + دفع الديبوزت (500 ج.م)</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-h"><span class="card-title">📋 تقرير التقفيل</span></div>
+            <div class="card-b">
+              <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:12.5px">إجمالي الحالات</span><span style="font-weight:800" id="em-rpt-cases">0</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)"><span style="font-size:12.5px">الإيرادات</span><span style="font-weight:800;color:var(--teal)" id="em-rpt-rev">0 ج.م</span></div>
+                <div style="display:flex;justify-content:space-between;padding:7px 0"><span style="font-size:12.5px;font-weight:800">صافي الطوارئ</span><span style="font-weight:900;font-size:15px;color:var(--green)" id="em-rpt-net">0 ج.م</span></div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="toast('🖨️ جاري طباعة تقرير التقفيل','info')">🖨️ طباعة تقرير التقفيل</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-title">🔊 إعدادات التنبيه</span></div>
+            <div class="card-b">
+              <div class="tog-wrap"><div class="tog-info"><p>صوت عند حجز طارئ</p><span>تنبيه بالجهاز</span></div><label class="tog red"><input type="checkbox" checked><div class="tog-sl"></div></label></div>
+              <div class="tog-wrap"><div class="tog-info"><p>تكرار كل 30 ثانية</p><span>حتى التأكيد</span></div><label class="tog red"><input type="checkbox"><div class="tog-sl"></div></label></div>
+              <button class="btn btn-outline btn-sm" onclick="playSound()">▶ تجربة الصوت</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DOCTOR PANEL ═══ -->
+    <div id="pg-doctorpanel" style="display:none">
+      <div class="g2">
+        <div class="card">
+          <div class="card-h"><span class="card-title">🎙️ ملاحظات صوتية</span></div>
+          <div class="card-b">
+            <div style="margin-bottom:12px;background:var(--bg3);border-radius:var(--r3);padding:12px;font-size:12px;color:var(--t2)">للمريض: أحمد محمد السيد · الجلسة: 4 مايو 2025</div>
+            <button class="voice-btn" id="voiceBtn" onclick="toggleRecording()">
+              <span id="voiceIcon">🎙️</span>
+              <span id="voiceTxt">ابدأ تسجيل ملاحظة صوتية</span>
+            </button>
+            <div id="voiceNotes" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-title">💬 التواصل مع المرضى</span></div>
+          <div class="card-b" style="padding:0">
+            <div style="display:grid;grid-template-columns:160px 1fr;min-height:280px">
+              <div style="border-left:1px solid var(--border);overflow-y:auto">
+                <div style="padding:8px 10px;font-size:10px;font-weight:700;color:var(--t3);border-bottom:1px solid var(--border);letter-spacing:.8px;text-transform:uppercase">مرضى</div>
+                <div id="chatList"></div>
+              </div>
+              <div id="chatArea" style="display:flex;flex-direction:column;padding:12px">
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--t3)"><div style="text-align:center"><div style="font-size:28px;margin-bottom:6px">💬</div><div style="font-size:12px">اختار مريض</div></div></div>
+              </div>
+            </div>
+            <div style="padding:12px;border-top:1px solid var(--border)">
+              <a class="wa-link" href="#" onclick="toast('📱 فتح واتساب','good');return false">
+                <span style="font-size:20px">💬</span><div><div>واتساب مباشر</div><div style="font-size:10px;opacity:.7">رابط المريض</div></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other pages placeholders -->
+    <div id="pg-lab" style="display:none"><div class="empty-state"><div class="es-ic">🧪</div><p>صفحة المعمل</p></div></div>
+    <div id="pg-inventory" style="display:none"><div class="empty-state"><div class="es-ic">📦</div><p>صفحة المخزون</p></div></div>
+    <div id="pg-marketing" style="display:none">
+      <div class="g3">
+        <div class="card"><div class="card-h"><span class="card-title">📊 إحصاءات التسويق</span></div><div class="card-b"><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:12.5px">مرضى جدد من QR</span><span style="font-weight:800;color:var(--teal)">23</span></div><div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:12.5px">حجوزات أونلاين</span><span style="font-weight:800;color:var(--green)">41</span></div><div style="display:flex;justify-content:space-between;padding:8px 0"><span style="font-size:12.5px">واتساب ريفيرال</span><span style="font-weight:800;color:var(--amber)">18</span></div></div></div></div>
+        <div class="card"><div class="card-h"><span class="card-title">🔔 رسائل متابعة</span></div><div class="card-b"><div class="tog-wrap"><div class="tog-info"><p>رسالة "عامل إيه؟"</p><span>بعد 24 ساعة من الكشف</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div><div class="tog-wrap"><div class="tog-info"><p>"متنساش الدوا"</p><span>بعد 3 أيام</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div><div class="tog-wrap"><div class="tog-info"><p>تذكير المتابعة</p><span>بعد أسبوع تلقائي</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div></div></div>
+        <div class="card"><div class="card-h"><span class="card-title">⭐ طلب تقييم تلقائي</span></div><div class="card-b"><div class="tog-wrap"><div class="tog-info"><p>طلب تقييم بعد الكشف</p><span>رابط بسيط في الواتساب</span></div><label class="tog"><input type="checkbox" checked><div class="tog-sl"></div></label></div><div style="margin-top:10px"><button class="btn btn-teal btn-sm" onclick="toast('📤 تم إرسال 14 طلب تقييم','good')">إرسال طلبات تقييم اليوم</button></div></div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div><!-- /shell -->
+
+
+<!-- ══════════════════════════════════════
+     MODALS
+     ══════════════════════════════════════ -->
+
+<!-- New Appointment Modal -->
+<div class="overlay" id="newApptModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">📅 موعد جديد</span><button class="modal-x" onclick="cm('newApptModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="fg2">
+        <div class="fg"><label>المريض</label><select class="fs" id="na-patient"><option>اختر مريض...</option></select></div>
+        <div class="fg"><label>الطبيب</label><select class="fs" id="na-doctor"><option>اختر طبيب...</option></select></div>
+        <div class="fg"><label>الخدمة</label><select class="fs" id="na-service"><option>اختر خدمة...</option></select></div>
+        <div class="fg"><label>الديبوزت (ج.م)</label><input class="fi" type="number" id="na-dep" value="200"/></div>
+        <div class="fg"><label>التاريخ</label><input class="fi" type="date" id="na-date"/></div>
+        <div class="fg"><label>الوقت</label><input class="fi" type="time" id="na-time" value="09:00"/></div>
+      </div>
+      <div class="fg"><label>ملاحظات</label><textarea class="fta" id="na-notes" placeholder="أي ملاحظات..."></textarea></div>
+      <div style="background:var(--teal-d);border:1px solid rgba(0,196,180,.2);border-radius:var(--r3);padding:10px 13px;font-size:12px;color:var(--teal);margin-top:4px">
+        📱 سيتم إرسال تأكيد واتساب للمريض فور الحجز
+      </div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-outline btn-sm" style="width:auto" onclick="cm('newApptModal')">إلغاء</button>
+      <button class="btn btn-teal btn-sm" style="width:auto" onclick="saveAppt()">💾 حجز + إرسال تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Patient Modal -->
+<div class="overlay" id="newPatientModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">👤 مريض جديد</span><button class="modal-x" onclick="cm('newPatientModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="fg2">
+        <div class="fg"><label>الاسم الكامل *</label><input class="fi" id="np-name" placeholder="محمد أحمد علي..."/></div>
+        <div class="fg"><label>الموبايل *</label><input class="fi" id="np-phone" type="tel" placeholder="01xxxxxxxxx"/></div>
+        <div class="fg"><label>العمر</label><input class="fi" id="np-age" type="number"/></div>
+        <div class="fg"><label>الجنس</label><select class="fs" id="np-gender"><option>ذكر</option><option>أنثى</option></select></div>
+        <div class="fg"><label>فصيلة الدم</label><select class="fs" id="np-blood"><option value="">—</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div class="fg"><label>العنوان</label><input class="fi" id="np-addr" placeholder="المدينة — الحي..."/></div>
+      </div>
+      <div class="fg"><label>التاريخ المرضي</label><textarea class="fta" id="np-history" placeholder="أمراض مزمنة، حساسيات، عمليات سابقة..."></textarea></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-outline btn-sm" style="width:auto" onclick="cm('newPatientModal')">إلغاء</button>
+      <button class="btn btn-teal btn-sm" style="width:auto" onclick="savePatient()">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rating Modal -->
+<div class="overlay" id="ratingModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">⭐ تقييم الزيارة</span><button class="modal-x" onclick="cm('ratingModal')">✕</button></div>
+    <div class="modal-b" style="text-align:center">
+      <div style="font-size:14px;color:var(--t2);margin-bottom:16px">ازيك يا <strong id="rating-patient-name">أحمد</strong>؟ عايزين نعرف رأيك في الزيارة</div>
+      <div class="stars" style="justify-content:center;gap:8px;font-size:32px;margin-bottom:16px" id="ratingStars">
+        <span class="star on" onclick="setRating(1)">★</span>
+        <span class="star on" onclick="setRating(2)">★</span>
+        <span class="star on" onclick="setRating(3)">★</span>
+        <span class="star on" onclick="setRating(4)">★</span>
+        <span class="star off" onclick="setRating(5)">★</span>
+      </div>
+      <div style="font-size:13px;color:var(--t2);margin-bottom:14px" id="ratingLabel">ممتاز (4 نجوم)</div>
+      <textarea class="fta" placeholder="ملاحظات إضافية (اختياري)..." style="text-align:right"></textarea>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-outline btn-sm" style="width:auto" onclick="cm('ratingModal')">إغلاق</button>
+      <button class="btn btn-amber btn-sm" style="width:auto" onclick="submitRating()">⭐ إرسال التقييم</button>
+    </div>
+  </div>
+</div>
+
+<!-- Check-in Modal -->
+<div class="overlay" id="checkInModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">✅ تسجيل حضور مريض</span><button class="modal-x" onclick="cm('checkInModal')">✕</button></div>
+    <div class="modal-b">
+      <div class="search-box"><input placeholder="ابحث بالاسم أو الموبايل..." id="checkinSearch" oninput="searchForCheckin(this.value)"/><span class="search-icon">🔍</span></div>
+      <div id="checkinResults" style="display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div class="overlay" id="depositModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">💳 طلب ديبوزت</span><button class="modal-x" onclick="cm('depositModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="background:var(--teal-d);border:1px solid rgba(0,196,180,.2);border-radius:var(--r2);padding:16px;text-align:center;margin-bottom:16px">
+        <div style="font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">مبلغ الديبوزت</div>
+        <div style="font-size:32px;font-weight:900;color:var(--teal2)">200 ج.م</div>
+      </div>
+      <div class="pay-opts">
+        <div class="pay-opt on" onclick="selPay(this,'instapay')"><div class="po-ic">📲</div><div class="po-nm">InstaPay</div><div class="po-sub">فوري</div></div>
+        <div class="pay-opt" onclick="selPay(this,'wallet')"><div class="po-ic">📱</div><div class="po-nm">محافظ كاش</div><div class="po-sub">فودافون/أورنج</div></div>
+        <div class="pay-opt" onclick="selPay(this,'card')"><div class="po-ic">💳</div><div class="po-nm">كارت بنكي</div><div class="po-sub">فيزا/ماستر</div></div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--r2);padding:14px;text-align:center;margin-bottom:14px">
+        <div style="font-size:18px;font-weight:900;color:var(--teal2)">01012345678</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:4px">ابعت المبلغ على رقم InstaPay ده — اكتب رقم حجزك في الملاحظة</div>
+      </div>
+      <div class="fg"><label>رقم تأكيد العملية</label><input class="fi" id="dep-code" placeholder="ادخل رقم العملية..."/></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-outline btn-sm" style="width:auto" onclick="cm('depositModal')">إلغاء</button>
+      <button class="btn btn-teal btn-sm" style="width:auto" onclick="confirmDep()">✅ تأكيد الدفع</button>
+    </div>
+  </div>
+</div>
+
+<!-- Emergency Deposit Modal -->
+<div class="overlay" id="emDepositModal">
+  <div class="modal em">
+    <div class="modal-h" style="border-bottom-color:rgba(255,61,61,.18)"><span class="modal-title" style="color:var(--red2)">🚨 ديبوزت الطوارئ — إلزامي</span><button class="modal-x" onclick="cm('emDepositModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="background:var(--red-d);border:1px solid rgba(255,61,61,.2);border-radius:var(--r2);padding:16px;text-align:center;margin-bottom:16px">
+        <div style="font-size:10px;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">ديبوزت الطوارئ</div>
+        <div style="font-size:32px;font-weight:900;color:var(--red2)">500 ج.م</div>
+        <div style="font-size:11px;color:var(--t3);margin-top:3px">يُخصم من إجمالي الفاتورة</div>
+      </div>
+      <div class="pay-opts">
+        <div class="pay-opt on" onclick="selPay(this,'instapay')"><div class="po-ic">📲</div><div class="po-nm">InstaPay</div></div>
+        <div class="pay-opt" onclick="selPay(this,'wallet')"><div class="po-ic">📱</div><div class="po-nm">محافظ كاش</div></div>
+        <div class="pay-opt" onclick="selPay(this,'card')"><div class="po-ic">💳</div><div class="po-nm">كارت بنكي</div></div>
+      </div>
+      <div class="fg"><label>رقم تأكيد الدفع</label><input class="fi" id="em-dep-code" placeholder="ادخل رقم العملية..."/></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-outline btn-sm" style="width:auto" onclick="cm('emDepositModal')">إلغاء</button>
+      <button class="btn btn-red btn-sm" style="width:auto" onclick="confirmEmDeposit()">🚨 تأكيد حجز الطوارئ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice Preview Modal (FIXED - no X icons, lab style) -->
+<div class="overlay" id="invoicePreviewModal">
+  <div class="modal wide">
+    <div class="modal-h">
+      <span class="modal-title">🖨️ فاتورة — عيادة ومعمل النيل</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-teal btn-sm" style="width:auto" onclick="window.print()">🖨️ طباعة</button>
+        <button class="modal-x" onclick="cm('invoicePreviewModal')">✕</button>
+      </div>
+    </div>
+    <div style="background:#fff;padding:0">
+      <!-- Invoice content (print-clean) -->
+      <div style="font-family:'Cairo',sans-serif;direction:rtl;color:#1a2530">
+        <div style="background:linear-gradient(135deg,#0c2a30,#0e3a40);padding:24px 28px;display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:46px;height:46px;background:linear-gradient(135deg,#00c2b3,#ffb020);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">🏥</div>
+            <div><div style="color:#fff;font-size:17px;font-weight:900">عيادة ومعمل النيل</div><div style="color:rgba(255,255,255,.45);font-size:10.5px;margin-top:2px">القاهرة · 01000000000</div></div>
+          </div>
+          <div style="text-align:left">
+            <div style="color:#fff;font-size:19px;font-weight:900">#INV-0047</div>
+            <div style="color:rgba(255,255,255,.5);font-size:11px;margin-top:3px">4 مايو 2025</div>
+          </div>
+        </div>
+        <div style="padding:20px 28px">
+          <div style="background:#f0fafa;border:1px solid #c0e0de;border-radius:10px;padding:13px 16px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div><div style="font-size:9.5px;color:#6b9090;font-weight:700;text-transform:uppercase;letter-spacing:.5px">المريض</div><div style="font-size:13px;font-weight:800;margin-top:2px">أحمد محمد السيد</div></div>
+            <div><div style="font-size:9.5px;color:#6b9090;font-weight:700;text-transform:uppercase;letter-spacing:.5px">الموبايل</div><div style="font-size:13px;font-weight:800;margin-top:2px;direction:ltr;text-align:right">01012345678</div></div>
+            <div><div style="font-size:9.5px;color:#6b9090;font-weight:700;text-transform:uppercase;letter-spacing:.5px">الطبيب المعالج</div><div style="font-size:13px;font-weight:800;margin-top:2px">د. عمرو طاهر</div></div>
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:18px">
+            <thead><tr style="background:#0c2a30"><th style="padding:10px 13px;text-align:right;color:#fff;font-size:11.5px;font-weight:700">الخدمة / التحليل</th><th style="padding:10px 13px;text-align:center;color:#fff;font-size:11.5px;font-weight:700">الفئة</th><th style="padding:10px 13px;text-align:center;color:#fff;font-size:11.5px;font-weight:700">الكمية</th><th style="padding:10px 13px;text-align:center;color:#fff;font-size:11.5px;font-weight:700">السعر</th><th style="padding:10px 13px;text-align:center;color:#fff;font-size:11.5px;font-weight:700">الإجمالي</th></tr></thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #e0f0ef"><td style="padding:11px 13px">فحص عام شامل</td><td style="text-align:center"><span style="background:#e6faf8;color:#0c6b64;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700">كشف</span></td><td style="text-align:center">1</td><td style="text-align:center;direction:ltr">200 ج.م</td><td style="text-align:center;font-weight:700;direction:ltr">200 ج.م</td></tr>
+              <tr style="border-bottom:1px solid #e0f0ef;background:#f8fdfd"><td style="padding:11px 13px">تحليل CBC كامل</td><td style="text-align:center"><span style="background:#fff8e6;color:#8a5c00;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700">تحاليل</span></td><td style="text-align:center">1</td><td style="text-align:center;direction:ltr">80 ج.م</td><td style="text-align:center;font-weight:700;direction:ltr">80 ج.م</td></tr>
+              <tr style="border-bottom:1px solid #e0f0ef"><td style="padding:11px 13px">تحليل سكر صائم</td><td style="text-align:center"><span style="background:#fff8e6;color:#8a5c00;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700">تحاليل</span></td><td style="text-align:center">1</td><td style="text-align:center;direction:ltr">50 ج.م</td><td style="text-align:center;font-weight:700;direction:ltr">50 ج.م</td></tr>
+              <tr style="background:#f8fdfd"><td style="padding:11px 13px">رسم قلب ECG</td><td style="text-align:center"><span style="background:#fce8e8;color:#8a0000;padding:2px 8px;border-radius:12px;font-size:10px;font-weight:700">قلب</span></td><td style="text-align:center">1</td><td style="text-align:center;direction:ltr">350 ج.م</td><td style="text-align:center;font-weight:700;direction:ltr">350 ج.م</td></tr>
+            </tbody>
+          </table>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:18px">
+            <div style="min-width:210px;background:#f0fafa;border:1px solid #c0e0de;border-radius:10px;padding:13px 16px">
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #d0e8e6;font-size:12.5px"><span>المجموع الفرعي</span><span style="direction:ltr">680 ج.م</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #d0e8e6;font-size:12.5px;color:#059669"><span>ديبوزت مدفوع</span><span style="direction:ltr">- 200 ج.م</span></div>
+              <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #d0e8e6;font-size:12.5px"><span>خصم</span><span style="direction:ltr">- 30 ج.م</span></div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0 0;font-size:15px;font-weight:900;color:#0c2a30"><span>المدفوع اليوم</span><span style="direction:ltr">450 ج.م</span></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="background:#e6faf8;border:1px solid #c0e8e4;border-radius:8px;padding:9px 14px;font-size:12px;color:#0c6b64;font-weight:600">✅ تم السداد بالكامل — شكراً لثقتكم</div>
+            <div style="font-family:monospace;font-size:10px;color:#9bb;letter-spacing:2px">INV-0047-20250504</div>
+          </div>
+        </div>
+        <div style="background:#0c2a30;padding:11px 28px;display:flex;justify-content:space-between">
+          <span style="font-size:10.5px;color:rgba(255,255,255,.35)">عيادة ومعمل النيل · القاهرة</span>
+          <span style="font-size:10.5px;color:rgba(255,255,255,.35)">ساعات العمل: 9 ص — 5 م</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Role Modal -->
+<div class="overlay" id="roleModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">🔐 تغيير الدور</span><button class="modal-x" onclick="cm('roleModal')">✕</button></div>
+    <div class="modal-b">
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div onclick="setRole('admin')" style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:2px solid var(--border);border-radius:var(--r2);padding:13px 15px;cursor:pointer;transition:all .2s" class="role-opt">
+          <div class="role-dot admin"></div><div style="flex:1"><div style="font-size:13px;font-weight:700">مدير النظام</div><div style="font-size:11px;color:var(--t3)">كل الصلاحيات</div></div><span style="font-size:11px;color:var(--t3)">←</span>
+        </div>
+        <div onclick="setRole('doctor')" style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:2px solid var(--border);border-radius:var(--r2);padding:13px 15px;cursor:pointer;transition:all .2s" class="role-opt">
+          <div class="role-dot doctor"></div><div style="flex:1"><div style="font-size:13px;font-weight:700">طبيب</div><div style="font-size:11px;color:var(--t3)">مرضى + معمل + ملاحظات صوتية</div></div><span style="font-size:11px;color:var(--t3)">←</span>
+        </div>
+        <div onclick="setRole('reception')" style="display:flex;align-items:center;gap:12px;background:var(--bg3);border:2px solid var(--border);border-radius:var(--r2);padding:13px 15px;cursor:pointer;transition:all .2s" class="role-opt">
+          <div class="role-dot reception"></div><div style="flex:1"><div style="font-size:13px;font-weight:700">استقبال</div><div style="font-size:11px;color:var(--t3)">حجز + طابور + فواتير</div></div><span style="font-size:11px;color:var(--t3)">←</span>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" style="width:100%;margin-top:14px;color:var(--red2);border-color:var(--red-d)" onclick="logout()">🚪 تسجيل خروج</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="overlay" id="notifModal">
+  <div class="modal">
+    <div class="modal-h"><span class="modal-title">🔔 الإشعارات</span><div style="display:flex;gap:7px"><button class="btn btn-ghost btn-sm" onclick="markAllRead()">قراءة الكل</button><button class="modal-x" onclick="cm('notifModal')">✕</button></div></div>
+    <div class="modal-b" style="padding:0" id="notifList"></div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════ -->
+<script>
+/* ─────────────────────────────
+   SEED DATA
+   ───────────────────────────── */
+const DB = {
+  patients:[
+    {id:1,code:'P-0001',name:'أحمد محمد السيد',phone:'01012345678',age:42,gender:'ذكر',blood:'A+',visits:12,lastVisit:'2025-05-01',history:'ضغط دم — سكر',status:'نشط'},
+    {id:2,code:'P-0002',name:'فاطمة علي حسن',phone:'01098765432',age:35,gender:'أنثى',blood:'B+',visits:4,lastVisit:'2025-04-28',history:'لا يوجد',status:'نشط'},
+    {id:3,code:'P-0003',name:'محمد عبدالله إبراهيم',phone:'01234567890',age:58,gender:'ذكر',blood:'O+',visits:8,lastVisit:'2025-04-22',history:'قلب — كوليسترول',status:'نشط'},
+    {id:4,code:'P-0004',name:'نورا خالد رمضان',phone:'01154321098',age:28,gender:'أنثى',blood:'AB-',visits:2,lastVisit:'2025-05-03',history:'لا يوجد',status:'نشط'},
+    {id:5,code:'P-0005',name:'كريم سمير عوض',phone:'01065432109',age:45,gender:'ذكر',blood:'A-',visits:6,lastVisit:'2025-04-15',history:'ربو',status:'نشط'},
+  ],
+  appointments:[
+    {id:1,patName:'أحمد محمد السيد',patId:1,doc:'د. عمرو طاهر',service:'فحص عام',date:'2025-05-04',time:'09:00',deposit:200,depositPaid:true,status:'مؤكد',workflow:'checkin'},
+    {id:2,patName:'فاطمة علي حسن',patId:2,doc:'د. سارة منصور',service:'تحليل دم',date:'2025-05-04',time:'10:00',deposit:150,depositPaid:false,status:'انتظار',workflow:'waiting'},
+    {id:3,patName:'محمد عبدالله إبراهيم',patId:3,doc:'د. عمرو طاهر',service:'كشف قلب',date:'2025-05-04',time:'11:00',deposit:300,depositPaid:true,status:'مؤكد',workflow:'inprog'},
+    {id:4,patName:'نورا خالد رمضان',patId:4,doc:'د. هاني زكي',service:'أشعة',date:'2025-05-05',time:'09:30',deposit:200,depositPaid:true,status:'مؤكد',workflow:'waiting'},
+    {id:5,patName:'كريم سمير عوض',patId:5,doc:'د. عمرو طاهر',service:'فحص عام',date:'2025-05-04',time:'12:00',deposit:200,depositPaid:false,status:'انتظار',workflow:'noshow'},
+  ],
+  queue:[
+    {num:14,name:'أحمد محمد السيد',doc:'د. عمرو طاهر',eta:'9:45',status:'يُكشف'},
+    {num:15,name:'فاطمة علي حسن',doc:'د. سارة منصور',eta:'9:52',status:'انتظار'},
+    {num:16,name:'محمد إبراهيم',doc:'د. عمرو طاهر',eta:'9:59',status:'انتظار'},
+    {num:17,name:'نورا خالد',doc:'د. هاني زكي',eta:'10:06',status:'انتظار'},
+    {num:18,name:'كريم عوض',doc:'د. عمرو طاهر',eta:'10:13',status:'انتظار'},
+    {num:19,name:'منى حسام',doc:'د. سارة منصور',eta:'10:20',status:'انتظار'},
+  ],
+  waitlist:[
+    {id:1,name:'سامي فاروق',phone:'01011100011',doc:'د. عمرو طاهر',addedAt:'9:20',priority:1},
+    {id:2,name:'دينا علاء',phone:'01022200022',doc:'د. سارة منصور',addedAt:'10:05',priority:2},
+  ],
+  deposits:[
+    {id:'D001',patient:'أحمد محمد السيد',appt:'4 مايو 9:00',amount:200,method:'InstaPay',code:'IP-847291',status:'مؤكد'},
+    {id:'D002',patient:'فاطمة علي حسن',appt:'4 مايو 10:00',amount:150,method:'فودافون كاش',code:'—',status:'معلق'},
+    {id:'D003',patient:'محمد إبراهيم',appt:'5 مايو 11:30',amount:300,method:'كارت بنكي',code:'CC-391045',status:'مؤكد'},
+  ],
+  doctors:[
+    {id:1,name:'د. عمرو طاهر',spec:'باطنة وقلب',phone:'01011111111',commission:30,salary:8000,status:'متاح',patients:45,rating:4.8},
+    {id:2,name:'د. سارة منصور',spec:'تحاليل ومعمل',phone:'01022222222',commission:25,salary:7000,status:'متاح',patients:38,rating:4.6},
+    {id:3,name:'د. هاني زكي',spec:'أشعة وسونار',phone:'01033333333',commission:28,salary:7500,status:'إجازة',patients:29,rating:4.7},
+  ],
+  ratings:[
+    {id:1,patient:'أحمد محمد',doctor:'د. عمرو طاهر',stars:5,comment:'ممتاز — الدكتور محترف جداً',date:'3 مايو'},
+    {id:2,patient:'فاطمة علي',doctor:'د. سارة منصور',stars:4,comment:'كويس بس الانتظار كان طويل',date:'2 مايو'},
+    {id:3,patient:'محمد إبراهيم',doctor:'د. عمرو طاهر',stars:5,comment:'الحمد لله تحسنت — شكراً يا دكتور',date:'1 مايو'},
+    {id:4,patient:'نورا خالد',doctor:'د. هاني زكي',stars:3,comment:'المكان محتاج تحسين',date:'30 أبريل'},
+  ],
+  logs:[
+    {type:'booking',msg:'تم حجز موعد لأحمد محمد — د. عمرو — 4 مايو 9:00',user:'الاستقبال',time:'8:30 ص',color:''},
+    {type:'cancel',msg:'تم إلغاء موعد كريم عوض — بسبب: ظروف طارئة',user:'الاستقبال',time:'8:45 ص',color:'red'},
+    {type:'billing',msg:'تم إنشاء فاتورة #INV-0047 — 450 ج.م — أحمد محمد',user:'الحسابات',time:'9:15 ص',color:''},
+    {type:'edit',msg:'تم تعديل موعد فاطمة علي من 9:30 إلى 10:00',user:'الاستقبال',time:'9:40 ص',color:'amber'},
+    {type:'booking',msg:'حجز أونلاين جديد — نورا خالد — 5 مايو',user:'النظام',time:'10:02 ص',color:''},
+  ],
+  notifications:[
+    {id:1,icon:'⚡',text:'3 ناس في Waitlist — موعد انفتح',time:'قبل دقيقتين',read:false,type:'warn'},
+    {id:2,icon:'❌',text:'كريم سمير لم يحضر — No-show',time:'قبل 15 دقيقة',read:false,type:'err'},
+    {id:3,icon:'💳',text:'تأكيد ديبوزت فاطمة علي — 150 ج.م InstaPay',time:'قبل ساعة',read:false,type:'good'},
+    {id:4,icon:'⭐',text:'تقييم جديد من أحمد محمد — 5 نجوم',time:'قبل ساعتين',read:true,type:'info'},
+  ],
+  em:{cases:0,revenue:0,deposit:0,invoices:0,open:false},
+  nextApptId:6,
+  nextPatId:6,
+  currentQueueNum:14,
+  doneCt:13,
+};
+
+/* ─────────────────────────────
+   PAGE META
+   ───────────────────────────── */
+const PM={
+  dashboard:{t:'لوحة التحكم',s:'نظرة عامة — عيادة النيل'},
+  reception:{t:'الاستقبال السريع',s:'Quick Actions — الطابور الحي'},
+  patients:{t:'المرضى',s:'إدارة وملفات المرضى'},
+  appointments:{t:'المواعيد',s:'جدول المواعيد — اليوم والقادم'},
+  queue:{t:'الطابور الذكي',s:'Live Queue — يتحدث كل دقيقة'},
+  waitlist:{t:'Waitlist',s:'قائمة الانتظار الذكية'},
+  billing:{t:'الفوترة',s:'الفواتير والمدفوعات'},
+  deposits:{t:'الديبوزت',s:'إدارة دفعات الحجز'},
+  expenses:{t:'مصروفات الأطباء',s:'رواتب وعمولات وخصومات'},
+  reports:{t:'التقارير',s:'إحصاءات وتحليلات متقدمة'},
+  doctors:{t:'الأطباء',s:'إدارة الكوادر الطبية'},
+  lab:{t:'المعمل',s:'التحاليل ونتائج المعمل'},
+  inventory:{t:'المخزون',s:'المستلزمات الطبية'},
+  booking:{t:'حجز أونلاين',s:'صفحة الحجز الخاصة بالعيادة'},
+  ratings:{t:'التقييمات',s:'آراء المرضى وتحليل الرضا'},
+  marketing:{t:'التسويق',s:'رسائل متابعة وتحليل المرضى'},
+  logs:{t:'سجل الأنشطة',s:'كل تعديل — مين وامتى'},
+  settings:{t:'الإعدادات',s:'إعدادات النظام والإشعارات'},
+  emergency:{t:'وحدة الطوارئ 🚨',s:'نظام مستقل — حساب وفواتير خاصة'},
+  doctorpanel:{t:'لوحة الطبيب',s:'ملاحظات صوتية وتواصل مع المرضى'},
+};
+
+/* ─────────────────────────────
+   PAGE SWITCH
+   ───────────────────────────── */
+function gp(id,el){
+  document.querySelectorAll('[id^="pg-"]').forEach(p=>p.style.display='none');
+  const pg=document.getElementById('pg-'+id);
+  if(pg) pg.style.display='block';
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  if(el) el.classList.add('on');
+  const m=PM[id]||{t:id,s:''};
+  document.getElementById('pgTitle').textContent=m.t;
+  document.getElementById('pgSub').textContent=m.s;
+  const tb=document.getElementById('mainTopbar');
+  id==='emergency'?tb.classList.add('em-mode'):tb.classList.remove('em-mode');
+  renderPage(id);
+}
+
+/* ─────────────────────────────
+   RENDER PAGES
+   ───────────────────────────── */
+function renderPage(id){
+  const r={
+    dashboard:renderDashboard,
+    reception:renderReception,
+    patients:renderPatients,
+    appointments:renderAppointments,
+    queue:renderQueue,
+    waitlist:renderWaitlist,
+    billing:renderBilling,
+    deposits:renderDeposits,
+    expenses:renderExpenses,
+    reports:renderReports,
+    doctors:renderDoctors,
+    ratings:renderRatings,
+    logs:renderLogs,
+    booking:renderBooking,
+  };
+  if(r[id]) r[id]();
+}
+
+/* ─────────────────────────────
+   DASHBOARD
+   ───────────────────────────── */
+function renderDashboard(){
+  const body=document.getElementById('todayApptsBody');
+  if(!body) return;
+  const today=DB.appointments.filter(a=>a.date==='2025-05-04');
+  body.innerHTML=today.map(a=>`
+    <tr>
+      <td style="font-weight:800;color:var(--teal)">#${a.id}</td>
+      <td><div style="display:flex;align-items:center;gap:7px"><div class="av" style="background:${avColor(a.patName)}">${a.patName[0]}</div><span>${a.patName}</span></div></td>
+      <td style="font-size:11.5px;color:var(--t2)">${a.doc}</td>
+      <td style="font-weight:800;color:var(--teal2)">${a.time}</td>
+      <td>${wfPill(a.workflow)}</td>
+      <td><button class="btn btn-ghost btn-xs" style="width:auto" onclick="advanceWorkflow(${a.id})">${wfNext(a.workflow)}</button></td>
+    </tr>`).join('');
+}
+
+/* ─────────────────────────────
+   RECEPTION
+   ───────────────────────────── */
+function renderReception(){
+  updateQueueDisplay();
+  renderRecList('');
+}
+
+function renderRecList(q){
+  const body=document.getElementById('recListBody');
+  if(!body) return;
+  const filtered=DB.appointments.filter(a=>
+    a.date==='2025-05-04'&&
+    (!q||a.patName.includes(q)||a.doc.includes(q))
+  );
+  body.innerHTML=filtered.map(a=>`
+    <tr class="${a.workflow==='done'?'row-done':''}">
+      <td><div class="av" style="background:${avColor(a.patName)};width:26px;height:26px;font-size:10px;border-radius:6px">${a.patName[0]}</div></td>
+      <td style="font-weight:600;font-size:12px">${a.patName}</td>
+      <td style="font-weight:800;color:var(--teal)">${a.time}</td>
+      <td>${wfPill(a.workflow)}</td>
+      <td><input type="checkbox" ${a.workflow==='done'?'checked':''} onchange="quickCheckIn(${a.id},this.checked)" style="accent-color:var(--teal);width:15px;height:15px;cursor:pointer"/></td>
+    </tr>`).join('');
+}
+
+function filterRecList(q){renderRecList(q);}
+
+function updateQueueDisplay(){
+  const cur=DB.queue[0];
+  if(!cur) return;
+  document.getElementById('rec-cur-num').textContent=cur.num;
+  document.getElementById('rec-cur-name').textContent=cur.name;
+  document.getElementById('rec-cur-doc').textContent=cur.doc;
+  document.getElementById('q-cur').textContent=cur.num;
+  document.getElementById('q-name').textContent=cur.name;
+  document.getElementById('q-waiting').textContent=DB.queue.filter(q=>q.status==='انتظار').length;
+  document.getElementById('q-done').textContent=DB.doneCt;
+  document.getElementById('todayCount').textContent=DB.appointments.filter(a=>a.date==='2025-05-04').length+' موعد';
+}
+
+function callNext(){
+  const prev=DB.queue.shift();
+  DB.doneCt++;
+  if(DB.queue.length){
+    DB.queue[0].status='يُكشف';
+    DB.currentQueueNum=DB.queue[0].num;
+  }
+  updateQueueDisplay();
+  renderQueue();
+  // Check waitlist
+  if(DB.waitlist.length){
+    document.getElementById('waitlistAlert').style.display='block';
+    setTimeout(()=>document.getElementById('waitlistAlert').style.display='none',4000);
+    toast('⚡ تم إشعار '+DB.waitlist[0].name+' في Waitlist تلقائياً!','warn');
+  } else {
+    toast('📢 تم استدعاء الدور '+DB.currentQueueNum,'info');
+  }
+  addLog('booking','تم استدعاء الدور '+(prev?.num||''),'النظام');
+}
+
+function skipCurrent(){
+  const s=DB.queue.shift();
+  if(s){s.status='مؤجل';DB.queue.push(s);}
+  if(DB.queue.length) DB.queue[0].status='يُكشف';
+  updateQueueDisplay();renderQueue();
+  toast('⏭ تم تخطي الدور الحالي','warn');
+}
+
+function markNoShow(){
+  const s=DB.queue.shift();
+  DB.doneCt++;
+  if(DB.queue.length) DB.queue[0].status='يُكشف';
+  updateQueueDisplay();renderQueue();
+  toast('❌ تم تسجيل غياب','err');
+  addLog('cancel','تم تسجيل No-show للدور '+(s?.num||''),'الاستقبال','red');
+}
+
+function quickCheckIn(id,checked){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(a) a.workflow=checked?'checkin':'waiting';
+  toast('✅ تم تسجيل الحضور','good');
+  addLog('booking','تم تسجيل حضور '+a?.patName,'الاستقبال');
+}
+
+function quickAction(wf){
+  toast({inprog:'🚪 تم تسجيل دخول المريض',done:'✅ تم إنهاء الكشف',noshow:'❌ تم تسجيل غياب'}[wf],'good');
+}
+
+/* ─────────────────────────────
+   PATIENTS
+   ───────────────────────────── */
+function renderPatients(){
+  filterPatients('');
+}
+function filterPatients(q){
+  const body=document.getElementById('patientsBody');
+  if(!body) return;
+  const filtered=DB.patients.filter(p=>!q||p.name.includes(q)||p.phone.includes(q));
+  body.innerHTML=filtered.map(p=>`
+    <tr>
+      <td style="font-weight:700;color:var(--teal)">${p.code}</td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="av" style="background:${avColor(p.name)}">${p.name[0]}</div><div><div style="font-weight:700">${p.name}</div><div style="font-size:10.5px;color:var(--t3)">${p.gender} · ${p.history||'لا يوجد'}</div></div></div></td>
+      <td style="direction:ltr;text-align:right;font-size:12px">${p.phone}</td>
+      <td>${p.age} سنة</td>
+      <td><span class="bdg bdg-blue">${p.blood||'—'}</span></td>
+      <td style="font-weight:700;color:var(--teal)">${p.visits}</td>
+      <td style="font-size:11.5px;color:var(--t2)">${p.lastVisit}</td>
+      <td><span class="bdg bdg-green">${p.status}</span></td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-ghost btn-xs" style="width:auto" onclick="openPatientFile(${p.id})">👁️ الملف</button>
+          <button class="btn btn-ghost btn-xs" style="width:auto" onclick="openModal('newApptModal')">📅</button>
+          <button class="btn btn-ghost btn-xs" style="width:auto;color:var(--red2)" onclick="deletePatient(${p.id})">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openPatientFile(id){
+  const p=DB.patients.find(x=>x.id===id);
+  if(!p) return;
+  // Build patient modal content
+  const pAppts=DB.appointments.filter(a=>a.patId===p.id||a.patName===p.name);
+  const pInvoices=DB.invoices?DB.invoices.filter(i=>i.patientId===p.id):[];
+  const pLabs=DB.labResults?DB.labResults.filter(l=>l.patientId===p.id):[];
+
+  const apptRows=pAppts.length?pAppts.map(a=>`
+    <div style="padding:9px 12px;background:var(--bg3);border-radius:8px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;">
+      <div><div style="font-weight:700;font-size:13px">${a.service}</div>
+      <div style="font-size:11px;color:var(--t2);margin-top:2px">${a.date} • ${a.time} • ${a.doc}</div></div>
+      <span class="bdg ${a.status==='مؤكد'?'bdg-green':a.status==='ملغي'?'bdg-red':'bdg-amber'}">${a.status}</span>
+    </div>`).join(''):'<p style="color:var(--t3);font-size:13px">لا توجد مواعيد</p>';
+
+  const labRows=pLabs.length?pLabs.map(l=>`
+    <div style="padding:9px 12px;background:var(--bg3);border-radius:8px;margin-bottom:7px;display:flex;justify-content:space-between;">
+      <div><div style="font-weight:700;font-size:13px">${l.test}</div>
+      <div style="font-size:11px;color:var(--t2);margin-top:2px">${l.date}</div></div>
+      <span class="bdg ${l.status==='جاهز'?'bdg-green':'bdg-amber'}">${l.status}</span>
+    </div>`).join(''):'<p style="color:var(--t3);font-size:13px">لا توجد تحاليل</p>';
+
+  const content=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+      <div style="width:58px;height:58px;border-radius:14px;background:${avColor(p.name)};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex-shrink:0">${p.name[0]}</div>
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:900">${p.name}</div>
+        <div style="font-size:12.5px;color:var(--t2);margin-top:3px">${p.gender||''} • ${p.age||'—'} سنة • ${p.address||'—'}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+          <span class="bdg bdg-teal">📱 ${p.phone}</span>
+          <span class="bdg bdg-blue">🩸 ${p.blood||'غير محدد'}</span>
+          <span class="bdg bdg-green">🏥 ${p.visits||0} زيارة</span>
+        </div>
+      </div>
+    </div>
+    ${p.history?`<div style="background:var(--amber-d);border-right:3px solid var(--amber);border-radius:8px;padding:10px 13px;margin-bottom:14px;font-size:13px"><strong>التاريخ المرضي: </strong>${p.history}</div>`:''}
+    <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.5px;text-transform:uppercase">📅 المواعيد (${pAppts.length})</div>
+    <div style="margin-bottom:14px">${apptRows}</div>
+    <div style="margin-bottom:8px;font-size:12px;font-weight:700;color:var(--t2);letter-spacing:.5px;text-transform:uppercase">🧪 التحاليل (${pLabs.length})</div>
+    <div>${labRows}</div>
+  `;
+
+  // Use existing modal
+  document.querySelector('#patientFileModal .modal-title').textContent='📁 ملف المريض — '+p.name;
+  document.getElementById('patientFileContent').innerHTML=content;
+  openModal('patientFileModal');
+}
+
+/* ─────────────────────────────
+   APPOINTMENTS
+   ───────────────────────────── */
+function renderAppointments(){filterAppts('all');}
+function filterAppts(f){
+  const body=document.getElementById('apptsBody');
+  if(!body) return;
+  let data=DB.appointments;
+  if(f==='today') data=data.filter(a=>a.date==='2025-05-04');
+  if(f==='noshow') data=data.filter(a=>a.workflow==='noshow');
+  body.innerHTML=data.map(a=>`
+    <tr class="${a.workflow==='noshow'?'row-em':''}">
+      <td style="font-weight:800;color:var(--teal)">#${a.id}</td>
+      <td style="font-weight:700">${a.patName}</td>
+      <td style="font-size:11.5px;color:var(--t2)">${a.doc}</td>
+      <td style="font-size:12px">${a.service}</td>
+      <td>${a.date}</td>
+      <td style="font-weight:800;color:var(--teal)">${a.time}</td>
+      <td>${a.depositPaid?'<span class="bdg bdg-green">✓ مدفوع</span>':'<span class="bdg bdg-amber">معلق</span>'}</td>
+      <td>${statusBdg(a.status)}</td>
+      <td>${wfPill(a.workflow)}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-xs" style="width:auto" onclick="advanceWorkflow(${a.id})">${wfNext(a.workflow)}</button>
+          <button class="btn btn-ghost btn-xs" style="width:auto;color:var(--red2)" onclick="cancelAppt(${a.id})">✕</button>
+          <button class="btn btn-ghost btn-xs" style="width:auto" onclick="rebookAppt(${a.id})">🔄 Follow-up</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function advanceWorkflow(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(!a) return;
+  const wfOrder=['waiting','checkin','inprog','done'];
+  const idx=wfOrder.indexOf(a.workflow);
+  if(idx<wfOrder.length-1) a.workflow=wfOrder[idx+1];
+  renderDashboard();filterAppts('all');filterRecList('');
+  toast('✅ تم تحديث حالة '+a.patName+' إلى '+wfLabel(a.workflow),'good');
+  if(a.workflow==='done') openRatingModal(a.patName);
+  addLog('edit','تم تغيير حالة '+a.patName+' إلى '+wfLabel(a.workflow),'الاستقبال');
+}
+
+function cancelAppt(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(!a||!confirm('إلغاء موعد '+a.patName+'؟')) return;
+  a.workflow='cancel';a.status='ملغي';
+  filterAppts('all');
+  toast('تم إلغاء الموعد','warn');
+  addLog('cancel','تم إلغاء موعد '+a.patName,'الاستقبال','red');
+  if(DB.waitlist.length) toast('⚡ تم إشعار '+DB.waitlist[0].name+' من Waitlist!','warn');
+}
+
+function rebookAppt(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  toast('🔄 تم فتح نموذج Follow-up لـ '+a?.patName,'info');
+  openModal('newApptModal');
+}
+
+/* ─────────────────────────────
+   QUEUE
+   ───────────────────────────── */
+function renderQueue(){
+  const body=document.getElementById('queueBody');
+  if(!body) return;
+  body.innerHTML=DB.queue.map((q,i)=>`
+    <tr class="${q.num===DB.currentQueueNum?'':''}">
+      <td><div style="width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:${i===0?'linear-gradient(135deg,var(--teal),var(--teal2))':i===1?'var(--amber-d)':'var(--bg3)'};color:${i===0?'var(--bg)':i===1?'var(--amber)':'var(--t3)'}">${q.num}</div></td>
+      <td style="font-weight:700">${q.name}</td>
+      <td style="font-size:11.5px;color:var(--t2)">${q.doc}</td>
+      <td style="font-size:12px">${q.eta}</td>
+      <td>${q.status==='يُكشف'?'<span class="wf-pill wf-inprog"><span class="wf-dot"></span>يُكشف</span>':'<span class="wf-pill wf-waiting"><span class="wf-dot"></span>انتظار</span>'}</td>
+      <td>${i===0?`<button class="btn btn-ghost btn-xs" style="width:auto" onclick="callNext()">✓ انتهى</button>`:`<button class="btn btn-ghost btn-xs" style="width:auto" onclick="skipQNum(${q.num})">تخطي</button>`}</td>
+    </tr>`).join('');
+}
+
+function skipQNum(num){
+  const i=DB.queue.findIndex(q=>q.num===num);
+  if(i>-1){const[it]=DB.queue.splice(i,1);DB.queue.push({...it,status:'مؤجل'});}
+  renderQueue();toast('⏭ تم تأجيل الدور '+num,'warn');
+}
+
+/* ─────────────────────────────
+   WAITLIST
+   ───────────────────────────── */
+function renderWaitlist(){
+  const body=document.getElementById('waitlistBody');
+  if(!body) return;
+  if(!DB.waitlist.length){body.innerHTML='<div class="empty-state"><div class="es-ic">⏳</div><p>Waitlist فارغة</p></div>';return;}
+  body.innerHTML=DB.waitlist.map((w,i)=>`
+    <div class="waitlist-item">
+      <div class="wl-pos" style="background:${i===0?'var(--amber-d)':'var(--bg3)'};color:${i===0?'var(--amber)':'var(--t3)'}">${i+1}</div>
+      <div class="av" style="background:${avColor(w.name)}">${w.name[0]}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:13px">${w.name}</div><div style="font-size:11px;color:var(--t3);margin-top:1px">${w.doc} · أُضيف ${w.addedAt}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost btn-xs" style="width:auto;color:var(--green)" onclick="promoteWaitlist(${w.id})">✓ حجّز</button>
+        <button class="btn btn-ghost btn-xs" style="width:auto;color:var(--red2)" onclick="removeWaitlist(${w.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function promoteWaitlist(id){
+  DB.waitlist=DB.waitlist.filter(w=>w.id!==id);
+  document.getElementById('wlBadge').textContent=DB.waitlist.length||'';
+  toast('✅ تم ترقية المريض من Waitlist وإشعاره عبر واتساب','good');
+  renderWaitlist();
+}
+function removeWaitlist(id){DB.waitlist=DB.waitlist.filter(w=>w.id!==id);renderWaitlist();toast('تم الحذف من Waitlist','warn');}
+
+/* ─────────────────────────────
+   BILLING
+   ───────────────────────────── */
+function renderBilling(){
+  const body=document.getElementById('billingBody');
+  if(!body) return;
+  const bills=[
+    {id:'INV-0047',patient:'أحمد محمد السيد',services:'فحص + تحاليل + ECG',total:680,deposit:200,paid:450,method:'كاش',date:'4 مايو',status:'مدفوع'},
+    {id:'INV-0046',patient:'فاطمة علي حسن',services:'تحليل سكر',total:50,deposit:0,paid:50,method:'كارت',date:'3 مايو',status:'مدفوع'},
+    {id:'INV-0045',patient:'محمد إبراهيم',services:'كشف قلب + أشعة',total:600,deposit:300,paid:300,method:'تحويل',date:'2 مايو',status:'جزئي'},
+  ];
+  body.innerHTML=bills.map(b=>`
+    <tr>
+      <td style="font-weight:800;color:var(--teal)">${b.id}</td>
+      <td style="font-weight:700">${b.patient}</td>
+      <td style="font-size:11.5px;color:var(--t2);max-width:130px;overflow:hidden;text-overflow:ellipsis">${b.services}</td>
+      <td style="font-weight:800">${b.total} ج.م</td>
+      <td style="color:var(--amber);font-weight:700">${b.deposit||'—'} ج.م</td>
+      <td style="color:var(--green);font-weight:700">${b.paid} ج.م</td>
+      <td><span class="bdg bdg-blue">${b.method}</span></td>
+      <td>${b.date}</td>
+      <td>${statusBdg(b.status)}</td>
+      <td><button class="btn btn-ghost btn-xs" style="width:auto" onclick="openModal('invoicePreviewModal')">🖨️</button></td>
+    </tr>`).join('');
+}
+
+/* ─────────────────────────────
+   DEPOSITS
+   ───────────────────────────── */
+function renderDeposits(){filterDeposits('all');}
+function filterDeposits(f){
+  const body=document.getElementById('depositsBody');
+  if(!body) return;
+  let data=DB.deposits;
+  if(f==='pending') data=data.filter(d=>d.status==='معلق');
+  body.innerHTML=data.map(d=>`
+    <tr>
+      <td style="font-weight:800;color:var(--teal)">#${d.id}</td>
+      <td style="font-weight:700">${d.patient}</td>
+      <td style="font-size:11.5px;color:var(--t2)">${d.appt}</td>
+      <td style="font-weight:800">${d.amount} ج.م</td>
+      <td><span class="bdg bdg-blue">${d.method}</span></td>
+      <td style="font-family:monospace;color:${d.status==='مؤكد'?'var(--teal)':'var(--amber)'}">${d.code}</td>
+      <td>${statusBdg(d.status)}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          ${d.status==='معلق'?`<button class="btn btn-ghost btn-xs" style="width:auto;color:var(--green)" onclick="confirmDep2('${d.id}')">✓ تأكيد</button>`:''}
+          <button class="btn btn-ghost btn-xs" style="width:auto" onclick="openChat('${d.patient}')">💬</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function confirmDep2(id){
+  const d=DB.deposits.find(x=>x.id===id);
+  if(d){d.status='مؤكد';d.code='IP-'+Math.floor(Math.random()*999999);}
+  renderDeposits();
+  toast('✅ تم تأكيد الديبوزت','good');
+}
+
+/* ─────────────────────────────
+   EXPENSES
+   ───────────────────────────── */
+function renderExpenses(){
+  const el=document.getElementById('doctorExpenseDetail');
+  if(!el) return;
+  el.innerHTML=DB.doctors.map(d=>{
+    const rev=Math.floor(Math.random()*20000+8000);
+    const comm=Math.round(rev*d.commission/100);
+    const net=d.salary+comm;
+    return`
+    <div style="border-bottom:1px solid var(--border);padding:16px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div class="av av-lg" style="background:${avColor(d.name)}">${d.name.split('ر')[1]?.[0]||d.name[0]}</div>
+        <div style="flex:1"><div style="font-weight:800;font-size:13.5px">${d.name}</div><div style="font-size:11px;color:var(--t3)">${d.spec} · عمولة ${d.commission}%</div></div>
+        <div style="background:var(--teal-d);border:1px solid rgba(0,196,180,.2);border-radius:10px;padding:10px 16px;text-align:center">
+          <div style="font-size:20px;font-weight:900;color:var(--teal2)">${net.toLocaleString('ar-EG')}</div>
+          <div style="font-size:9.5px;color:var(--t3)">صافي مستحق</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+        <div style="background:var(--bg3);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-size:13px;font-weight:800">${d.salary.toLocaleString()}</div><div style="font-size:9.5px;color:var(--t3);margin-top:2px">راتب أساسي</div></div>
+        <div style="background:var(--green-d);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--green)">+${comm.toLocaleString()}</div><div style="font-size:9.5px;color:var(--t3);margin-top:2px">عمولة ${d.commission}%</div></div>
+        <div style="background:var(--amber-d);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--amber)">+500</div><div style="font-size:9.5px;color:var(--t3);margin-top:2px">مكافأة</div></div>
+        <div style="background:var(--red-d);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--red2)">-1,000</div><div style="font-size:9.5px;color:var(--t3);margin-top:2px">سلفة</div></div>
+        <div style="background:var(--red-d);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-size:13px;font-weight:800;color:var(--red2)">-200</div><div style="font-size:9.5px;color:var(--t3);margin-top:2px">خصم</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────
+   REPORTS
+   ───────────────────────────── */
+function renderReports(){
+  const days=document.getElementById('pressureDays');
+  if(days) days.innerHTML=[
+    {day:'الأربعاء',pct:92,num:18},
+    {day:'الخميس',pct:85,num:16},
+    {day:'السبت',pct:74,num:14},
+    {day:'الثلاثاء',pct:60,num:11},
+    {day:'الأحد',pct:45,num:8},
+  ].map(d=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:700">${d.day}</span><span style="font-size:11.5px;color:var(--t2)">${d.num} مريض</span></div><div class="prog"><div class="prog-fill ${d.pct>80?'red':d.pct>60?'amber':'teal'}" style="width:${d.pct}%"></div></div></div>`).join('');
+  const src=document.getElementById('patientSources');
+  if(src) src.innerHTML=[
+    {src:'واتساب',pct:40,col:'var(--green)'},
+    {src:'حجز أونلاين',pct:25,col:'var(--teal)'},
+    {src:'قريب مريض',pct:20,col:'var(--amber)'},
+    {src:'QR Code',pct:10,col:'var(--purple)'},
+    {src:'أخرى',pct:5,col:'var(--t3)'},
+  ].map(s=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:9px"><div style="width:10px;height:10px;border-radius:50%;background:${s.col};flex-shrink:0"></div><span style="font-size:12.5px;flex:1">${s.src}</span><span style="font-weight:800;color:${s.col}">${s.pct}%</span></div>`).join('');
+}
+function genReport(t){toast('📊 جاري إعداد تقرير '+t,'info');}
+
+/* ─────────────────────────────
+   DOCTORS
+   ───────────────────────────── */
+function renderDoctors(){
+  const grid=document.getElementById('doctorsGrid');
+  if(!grid) return;
+  grid.innerHTML=DB.doctors.map(d=>`
+    <div class="card" style="transition:all .25s" onmouseenter="this.style.transform='translateY(-3px)'" onmouseleave="this.style.transform=''">
+      <div class="card-b">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <div class="av av-lg" style="background:${avColor(d.name)}">${d.name[0]}</div>
+          <div style="flex:1"><div style="font-weight:800;font-size:14px">${d.name}</div><div style="font-size:11.5px;color:var(--t3);margin-top:2px">${d.spec}</div><div style="margin-top:6px">${statusBdg(d.status)}</div></div>
+          <div class="stars" style="flex-direction:column;align-items:flex-end;gap:1px">
+            <div>${'★'.repeat(Math.round(d.rating))}<span style="font-size:9px;color:var(--t3)">★</span></div>
+            <div style="font-size:10px;color:var(--amber)">${d.rating} نجوم</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+          <div style="background:var(--bg3);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-weight:800">${d.patients}</div><div style="font-size:10px;color:var(--t3)">مريض</div></div>
+          <div style="background:var(--bg3);border-radius:var(--r3);padding:9px;text-align:center"><div style="font-weight:800">${d.commission}%</div><div style="font-size:10px;color:var(--t3)">عمولة</div></div>
+        </div>
+        <div style="display:flex;gap:7px">
+          <button class="btn btn-outline btn-sm" style="flex:1;font-size:11.5px" onclick="toast('📊 تقرير الدكتور','info')">📊 تقرير</button>
+          <button class="btn btn-teal btn-sm" style="flex:1;font-size:11.5px" onclick="openChat('${d.name}')">💬 تواصل</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────
+   RATINGS
+   ───────────────────────────── */
+function renderRatings(){
+  const body=document.getElementById('ratingsBody');
+  if(!body) return;
+  body.innerHTML=DB.ratings.map(r=>`
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:12px">
+      <div class="av" style="background:${avColor(r.patient)};flex-shrink:0">${r.patient[0]}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span style="font-weight:700;font-size:13px">${r.patient}</span>
+          <span class="bdg bdg-teal" style="font-size:10px">${r.doctor}</span>
+          <span style="color:var(--amber);font-size:13px">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span>
+          <span style="font-size:10.5px;color:var(--t3);margin-right:auto">${r.date}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--t2)">${r.comment}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────
+   LOGS
+   ───────────────────────────── */
+function renderLogs(){filterLogs('all');}
+function filterLogs(f){
+  const el=document.getElementById('logsTimeline');
+  if(!el) return;
+  const data=f==='all'?DB.logs:DB.logs.filter(l=>l.type===f);
+  el.innerHTML=data.map(l=>`
+    <div class="tl-item ${l.color||''}">
+      <div class="tl-body">
+        <p>${l.msg}</p>
+        <span>${l.user} · ${l.time}</span>
+      </div>
+    </div>`).join('');
+}
+
+function addLog(type,msg,user,color=''){
+  DB.logs.unshift({type,msg,user,time:new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}),color});
+}
+
+/* ─────────────────────────────
+   BOOKING PAGE
+   ───────────────────────────── */
+function renderBooking(){
+  const el=document.getElementById('availableSlots');
+  if(!el) return;
+  const slots=['9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30'];
+  const busy=['9:00','10:00'];
+  el.innerHTML=slots.map(s=>`
+    <div onclick="${busy.includes(s)?'':'selectSlotOB(\''+s+'\')'}"
+      style="padding:9px;text-align:center;border-radius:var(--r3);border:1.5px solid ${busy.includes(s)?'var(--border)':'var(--border2)'};cursor:${busy.includes(s)?'not-allowed':'pointer'};font-size:12.5px;font-weight:700;color:${busy.includes(s)?'var(--t3)':'var(--t1)'};opacity:${busy.includes(s)?'.4':'1'};transition:all .2s"
+      onmouseenter="${busy.includes(s)?'':'this.style.borderColor=\'var(--teal)\';this.style.color=\'var(--teal)\';this.style.background=\'var(--teal-d)\''}"
+      onmouseleave="${busy.includes(s)?'':'this.style.borderColor=\'\';this.style.color=\'\';this.style.background=\'\''}"
+    >${s}</div>`).join('');
+}
+
+let selectedSlotOB=null;
+function selectSlotOB(s){selectedSlotOB=s;toast('✅ اخترت الساعة '+s,'info');}
+
+function confirmOnlineBooking(){
+  const name=document.getElementById('ob-name')?.value.trim();
+  const phone=document.getElementById('ob-phone')?.value.trim();
+  if(!name){toast('⚠️ اكتب اسمك','warn');return;}
+  if(!phone||phone.length<10){toast('⚠️ الموبايل ناقص','warn');return;}
+  if(!selectedSlotOB){toast('⚠️ اختار التايم','warn');return;}
+  const num=DB.queue.length+DB.currentQueueNum;
+  toast('🎟️ تم حجز دورك رقم '+num+' — الساعة '+selectedSlotOB,'good');
+  addLog('booking','حجز أونلاين جديد — '+name+' — '+selectedSlotOB,'النظام');
+}
+
+/* ─────────────────────────────
+   EMERGENCY
+   ───────────────────────────── */
+function toggleEM(cb){
+  DB.em.open=cb.checked;
+  document.getElementById('emStatusTxt').textContent=cb.checked?'🔴 مفتوحة':'مغلقة';
+  document.getElementById('emLiveTag').style.display=cb.checked?'flex':'none';
+  document.getElementById('emBadge').textContent=cb.checked?'مفتوح':'مغلق';
+  if(cb.checked){toast('🚨 وحدة الطوارئ مفتوحة الآن','err');playSound();}
+  else toast('✅ وحدة الطوارئ أُغلقت','good');
+}
+
+function confirmEmDeposit(){
+  DB.em.cases++;DB.em.deposit+=500;DB.em.invoices++;
+  document.getElementById('em-cases').textContent=DB.em.cases;
+  document.getElementById('em-dep').textContent=DB.em.deposit;
+  document.getElementById('em-inv').textContent=DB.em.invoices;
+  document.getElementById('em-rpt-cases').textContent=DB.em.cases;
+  document.getElementById('em-rpt-dep').textContent=DB.em.deposit+' ج.م';
+  document.getElementById('em-rpt-net').textContent=(DB.em.revenue+DB.em.deposit)+' ج.م';
+  cm('emDepositModal');
+  toast('🚨 تم تأكيد حجز الطوارئ','err');
+  playSound();
+  addLog('booking','حجز طارئ جديد — ديبوزت 500 ج.م','الاستقبال','red');
+}
+
+/* ─────────────────────────────
+   VOICE NOTES
+   ───────────────────────────── */
+let recording=false,recInterval=null,recSecs=0;
+function toggleRecording(){
+  const btn=document.getElementById('voiceBtn');
+  const icon=document.getElementById('voiceIcon');
+  const txt=document.getElementById('voiceTxt');
+  if(!recording){
+    recording=true;
+    btn.classList.add('recording');
+    icon.textContent='⏹';
+    recSecs=0;
+    recInterval=setInterval(()=>{recSecs++;txt.textContent='جاري التسجيل... '+recSecs+'ث';},1000);
+  } else {
+    recording=false;
+    btn.classList.remove('recording');
+    icon.textContent='🎙️';
+    txt.textContent='ابدأ تسجيل ملاحظة صوتية';
+    clearInterval(recInterval);
+    const dur=recSecs;
+    const el=document.getElementById('voiceNotes');
+    if(el) el.insertAdjacentHTML('afterbegin',`
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);padding:10px 13px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">🎙️</span>
+        <div style="flex:1"><div style="font-size:12.5px;font-weight:700">ملاحظة صوتية</div><div style="font-size:10.5px;color:var(--t3);margin-top:2px">${dur} ثانية · ${new Date().toLocaleTimeString('ar-EG')}</div></div>
+        <div style="display:flex;align-items:center;gap:4px">
+          ${[...Array(8)].map((_,i)=>`<div style="width:3px;height:${Math.random()*16+4}px;background:var(--teal);border-radius:3px;opacity:.7"></div>`).join('')}
+        </div>
+      </div>`);
+    toast('✅ تم حفظ الملاحظة الصوتية ('+dur+'ث)','good');
+  }
+}
+
+/* ─────────────────────────────
+   CHAT
+   ───────────────────────────── */
+function openChat(name){
+  const list=document.getElementById('chatList');
+  const area=document.getElementById('chatArea');
+  if(!area) return;
+  area.innerHTML=`
+    <div class="chat-wrap" id="cbox">
+      <div class="chat-m doc">أهلاً، أنا موجود. إيه استفسارك؟<div class="cm-meta">الطبيب · الآن</div></div>
+    </div>
+    <div class="chat-row">
+      <input class="chat-in" placeholder="اكتب رسالة..." id="cInp" onkeydown="if(event.key==='Enter')sendCMsg()"/>
+      <button class="chat-send" onclick="sendCMsg()">↑</button>
+    </div>`;
+  toast('💬 محادثة مع '+name,'info');
+}
+
+function sendCMsg(){
+  const inp=document.getElementById('cInp');
+  if(!inp||!inp.value.trim()) return;
+  const box=document.getElementById('cbox');
+  const t=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+  box.insertAdjacentHTML('beforeend',`<div class="chat-m doc">${inp.value}<div class="cm-meta">${t} · الطبيب</div></div>`);
+  inp.value='';
+  box.scrollTop=box.scrollHeight;
+}
+
+/* ─────────────────────────────
+   RATING MODAL
+   ───────────────────────────── */
+let currentRating=4;
+function openRatingModal(name){
+  document.getElementById('rating-patient-name').textContent=name.split(' ')[0];
+  openModal('ratingModal');
+}
+function setRating(n){
+  currentRating=n;
+  const labels=['سيئ','مقبول','جيد','ممتاز','رائع'];
+  document.getElementById('ratingLabel').textContent=labels[n-1]+' ('+n+' نجوم)';
+  document.querySelectorAll('#ratingStars .star').forEach((s,i)=>{
+    s.className='star '+(i<n?'on':'off');
+  });
+}
+function submitRating(){
+  DB.ratings.unshift({id:DB.ratings.length+1,patient:'مريض جديد',doctor:'د. عمرو طاهر',stars:currentRating,comment:'تقييم جديد',date:'اليوم'});
+  cm('ratingModal');
+  toast('⭐ شكراً على تقييمك!','good');
+  renderRatings();
+}
+
+/* ─────────────────────────────
+   NOTIFICATIONS
+   ───────────────────────────── */
+function openModal(id){document.getElementById(id).classList.add('on');if(id==='notifModal')renderNotifs();}
+function cm(id){document.getElementById(id).classList.remove('on');}
+
+function renderNotifs(){
+  const el=document.getElementById('notifList');
+  if(!el) return;
+  el.innerHTML=DB.notifications.map(n=>`
+    <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:11px;background:${n.read?'':'rgba(0,196,180,.02)'}">
+      <span style="font-size:20px;flex-shrink:0">${n.icon}</span>
+      <div style="flex:1"><div style="font-size:12.5px;font-weight:${n.read?'400':'700'}">${n.text}</div><div style="font-size:10.5px;color:var(--t3);margin-top:3px">${n.time}</div></div>
+      ${!n.read?'<div style="width:7px;height:7px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px"></div>':''}
+    </div>`).join('');
+}
+
+function markAllRead(){DB.notifications.forEach(n=>n.read=true);renderNotifs();}
+
+/* ─────────────────────────────
+   SEARCH CHECK-IN
+   ───────────────────────────── */
+function searchForCheckin(q){
+  const el=document.getElementById('checkinResults');
+  if(!el||!q) return el.innerHTML='';
+  const found=DB.patients.filter(p=>p.name.includes(q)||p.phone.includes(q));
+  el.innerHTML=found.map(p=>`
+    <div style="display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);padding:11px 13px">
+      <div class="av" style="background:${avColor(p.name)}">${p.name[0]}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:13px">${p.name}</div><div style="font-size:11px;color:var(--t3)">${p.phone}</div></div>
+      <button class="btn btn-teal btn-sm" style="width:auto" onclick="doCheckin(${p.id})">✅ حضر</button>
+    </div>`).join('');
+}
+
+function doCheckin(id){
+  const p=DB.patients.find(x=>x.id===id);
+  cm('checkInModal');
+  toast('✅ تم تسجيل حضور '+p?.name,'good');
+  addLog('booking','تم check-in لـ '+p?.name,'الاستقبال');
+}
+
+/* ─────────────────────────────
+   ROLES
+   ───────────────────────────── */
+function setRole(r){
+  const labels={admin:'مدير النظام',doctor:'طبيب',reception:'موظف استقبال'};
+  document.getElementById('roleName').textContent=labels[r];
+  document.getElementById('roleDot').className='role-dot '+r;
+  cm('roleModal');
+  toast('🔐 تم تغيير الدور إلى '+labels[r],'info');
+}
+
+/* ─────────────────────────────
+   SAVE ACTIONS
+   ───────────────────────────── */
+function savePatient(){
+  const name=document.getElementById('np-name')?.value.trim();
+  const phone=document.getElementById('np-phone')?.value.trim();
+  if(!name){toast('⚠️ الاسم مطلوب','warn');return;}
+  if(!phone||phone.length<10){toast('⚠️ الموبايل ناقص','warn');return;}
+  DB.patients.push({id:DB.nextPatId++,code:'P-'+String(DB.nextPatId-1).padStart(4,'0'),name,phone,age:document.getElementById('np-age')?.value||'—',gender:document.getElementById('np-gender')?.value,blood:document.getElementById('np-blood')?.value||'—',visits:0,lastVisit:'—',history:document.getElementById('np-history')?.value||'—',status:'نشط'});
+  cm('newPatientModal');
+  renderPatients();
+  toast('✅ تم إضافة المريض '+name,'good');
+  addLog('booking','تم إضافة مريض جديد: '+name,'الاستقبال');
+}
+
+function saveAppt(){
+  cm('newApptModal');
+  toast('✅ تم الحجز وإرسال تأكيد واتساب','good');
+  addLog('booking','موعد جديد تم حجزه','الاستقبال');
+}
+
+function confirmDep(){
+  const code=document.getElementById('dep-code')?.value;
+  if(!code){toast('⚠️ ادخل رقم العملية','warn');return;}
+  cm('depositModal');
+  toast('✅ تم تأكيد الديبوزت — كود: '+code,'good');
+}
+
+function deletePatient(id){if(confirm('حذف المريض؟')){DB.patients=DB.patients.filter(p=>p.id!==id);renderPatients();toast('تم الحذف','warn');}}
+
+/* ─────────────────────────────
+   PAYMENT
+   ───────────────────────────── */
+function selPay(el,method){
+  el.closest('.pay-opts').querySelectorAll('.pay-opt').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ─────────────────────────────
+   HELPERS
+   ───────────────────────────── */
+const avColors=['#0c3a30','#2a1a00','#1a1a2a','#1a0a2a','#0a1a2a','#2a0a10','#0a2a10'];
+function avColor(name){return avColors[(name||'').charCodeAt(0)%avColors.length];}
+
+function wfPill(wf){
+  const map={waiting:'<span class="wf-pill wf-waiting"><span class="wf-dot"></span>انتظار</span>',checkin:'<span class="wf-pill wf-checkin"><span class="wf-dot"></span>وصل</span>',inprog:'<span class="wf-pill wf-inprog"><span class="wf-dot"></span>عند الدكتور</span>',done:'<span class="wf-pill wf-done"><span class="wf-dot"></span>انتهى</span>',noshow:'<span class="wf-pill wf-noshow"><span class="wf-dot"></span>لم يحضر</span>',cancel:'<span class="wf-pill wf-cancel"><span class="wf-dot"></span>ملغي</span>'};
+  return map[wf]||map['waiting'];
+}
+function wfLabel(wf){return{waiting:'انتظار',checkin:'وصل',inprog:'عند الدكتور',done:'انتهى',noshow:'لم يحضر',cancel:'ملغي'}[wf]||wf;}
+function wfNext(wf){return{waiting:'✅ وصل',checkin:'🚪 دخل',inprog:'✓ خلص',done:'🔄 Follow-up',noshow:'—',cancel:'—'}[wf]||'→';}
+
+function statusBdg(s){
+  const map={مؤكد:'bdg-teal',انتظار:'bdg-amber',ملغي:'bdg-red',مدفوع:'bdg-green',جزئي:'bdg-amber',متاح:'bdg-teal',إجازة:'bdg-amber','لم يحضر':'bdg-red'};
+  return`<span class="bdg ${map[s]||'bdg-gray'}">${s}</span>`;
+}
+
+/* ─────────────────────────────
+   GLOBAL SEARCH
+   ───────────────────────────── */
+function globalSearchFn(q){
+  if(!q) return;
+  const found=DB.patients.find(p=>p.name.includes(q)||p.phone.includes(q));
+  if(found) toast('👥 مريض: '+found.name,'info');
+}
+
+/* ─────────────────────────────
+   EXPORT (mock)
+   ───────────────────────────── */
+function exportData(type){toast('📥 جاري تصدير '+type+' كـ CSV','info');}
+
+/* ─────────────────────────────
+   SOUND
+   ───────────────────────────── */
+function playSound(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [[880,.1],[1100,.28],[880,.46]].forEach(([f,t])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;o.type='sine';
+      g.gain.setValueAtTime(.28,ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.14);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.14);
+    });
+  }catch(e){}
+}
+
+/* ─────────────────────────────
+   TOAST
+   ───────────────────────────── */
+function toast(msg,type='info'){
+  const icons={good:'✅',warn:'⚠️',err:'🚨',info:'ℹ️'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]||'ℹ️'}</span>${msg}`;
+  document.getElementById('toastWrap').appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+/* ─────────────────────────────
+   CLOSE OVERLAYS ON CLICK
+   ───────────────────────────── */
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.classList.remove('on');});
+});
+
+/* ─────────────────────────────
+   OFFLINE DETECTION
+   ───────────────────────────── */
+window.addEventListener('online',()=>document.getElementById('offlineBanner').classList.remove('show'));
+window.addEventListener('offline',()=>document.getElementById('offlineBanner').classList.add('show'));
+
+/* ─────────────────────────────
+   AUTO-SIM (queue advances every 18s)
+   ───────────────────────────── */
+setInterval(()=>{
+  if(DB.queue.length>1){
+    DB.queue.shift();DB.doneCt++;
+    if(DB.queue.length) DB.queue[0].status='يُكشف';
+    updateQueueDisplay();
+  }
+},18000);
+
+/* ─────────────────────────────
+   INIT
+   ───────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  // Set today date in new appt modal
+  const d=document.getElementById('na-date');
+  if(d) d.value='2025-05-04';
+  // Fill selects
+  const ps=document.getElementById('na-patient');
+  if(ps) DB.patients.forEach(p=>{const o=document.createElement('option');o.textContent=p.name;ps.appendChild(o);});
+  const ds=document.getElementById('na-doctor');
+  if(ds) DB.doctors.forEach(d=>{const o=document.createElement('option');o.textContent=d.name;ds.appendChild(o);});
+  // Render chat list
+  const cl=document.getElementById('chatList');
+  if(cl) DB.patients.slice(0,3).forEach(p=>{
+    const el=document.createElement('div');
+    el.style.cssText='padding:10px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;';
+    el.innerHTML=`<div class="av" style="background:${avColor(p.name)};width:26px;height:26px;font-size:10px;border-radius:6px">${p.name[0]}</div><div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name.split(' ')[0]}</div>`;
+    el.onclick=()=>openChat(p.name);
+    el.onmouseenter=()=>el.style.background='var(--surface2)';
+    el.onmouseleave=()=>el.style.background='';
+    cl.appendChild(el);
+  });
+  // Init dashboard
+  gp('dashboard',document.querySelector('.ni.on'));
+});
+</script>
+
+<!-- ══════════════════════════════════════
+     BACKEND INTEGRATION LAYER
+     ══════════════════════════════════════ -->
+<script>
+const API_BASE = window.location.origin + '/api';
+let AUTH_TOKEN  = localStorage.getItem('sc_token') || null;
+let CURRENT_USER = (() => { try { return JSON.parse(localStorage.getItem('sc_user')||'null'); } catch { return null; } })();
+
+/* ---------- API helper ---------- */
+async function apiFetch(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  if(AUTH_TOKEN) headers['Authorization'] = 'Bearer ' + AUTH_TOKEN;
+  let res;
+  try{
+    res = await fetch(API_BASE + path, Object.assign({}, opts, {headers}));
+  }catch(e){
+    throw new Error('تعذر الاتصال بالسيرفر');
+  }
+  let data = {};
+  try{ data = await res.json(); }catch{}
+  if(res.status===401){ doLogoutUI(); throw new Error(data.message||'انتهت الجلسة — سجّل الدخول مرة أخرى'); }
+  if(!res.ok || data.success===false) throw new Error(data.message || 'حدث خطأ');
+  return data.data;
+}
+
+/* ---------- Auth ---------- */
+function doLogoutUI(){
+  AUTH_TOKEN=null; CURRENT_USER=null;
+  localStorage.removeItem('sc_token'); localStorage.removeItem('sc_user');
+  document.getElementById('loginOverlay').classList.add('on');
+}
+function logout(){
+  doLogoutUI();
+  toast('تم تسجيل الخروج','info');
+}
+
+async function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const msg=document.getElementById('loginMsg');
+  msg.textContent='';
+  if(!u||!p){ msg.textContent='⚠️ ادخل اسم المستخدم وكلمة المرور'; return; }
+  try{
+    const res = await fetch(API_BASE+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const data = await res.json();
+    if(!res.ok || !data.success){ msg.textContent = '❌ ' + (data.message || 'بيانات الدخول غير صحيحة'); return; }
+    AUTH_TOKEN = data.data.token; CURRENT_USER = data.data.user;
+    localStorage.setItem('sc_token', AUTH_TOKEN);
+    localStorage.setItem('sc_user', JSON.stringify(CURRENT_USER));
+    document.getElementById('loginOverlay').classList.remove('on');
+    await onAuthenticated();
+  }catch(e){ msg.textContent='❌ تعذر الاتصال بالسيرفر'; }
+}
+document.getElementById('login-pass')?.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+document.getElementById('login-user')?.addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+function applyRoleUI(){
+  if(!CURRENT_USER) return;
+  const labels={admin:'مدير النظام',doctor:'طبيب',receptionist:'موظف استقبال'};
+  const dotMap={admin:'admin',doctor:'doctor',receptionist:'reception'};
+  const rn=document.getElementById('roleName'); if(rn) rn.textContent = CURRENT_USER.name||labels[CURRENT_USER.role];
+  const rd=document.getElementById('roleDot'); if(rd) rd.className='role-dot '+(dotMap[CURRENT_USER.role]||'reception');
+  const umCard=document.getElementById('userMgmtCard');
+  if(umCard) umCard.style.display = CURRENT_USER.role==='admin' ? 'block' : 'none';
+}
+
+/* ---------- Data mapping (backend <-> frontend shapes) ---------- */
+function mapPatient(p){
+  return {id:p.id, code:p.code, name:p.name, phone:p.phone, age:(p.age??'—'), gender:p.gender||'—',
+    blood:p.blood_type||'—', visits:p.visits||0,
+    lastVisit:p.last_visit ? new Date(p.last_visit).toLocaleDateString('ar-EG') : '—',
+    history:p.history||'لا يوجد', status:p.status||'نشط', address:p.address||''};
+}
+function mapDoctor(d){
+  return {id:d.id, name:d.name, spec:d.specialty||'—', phone:d.phone||'', commission:Number(d.commission)||0,
+    salary:Number(d.salary)||0, status:d.status||'متاح', patients:d.patients_count||0, rating:Number(d.rating)||5};
+}
+function mapAppt(a){
+  return {id:a.id, patName:a.patient_name, patId:a.patient_id, doc:a.doctor_name||'—', service:a.service||'—',
+    date:(a.date||'').slice(0,10), time:(a.time||'').slice(0,5), deposit:Number(a.deposit)||0,
+    depositPaid:!!a.deposit_paid, status:a.status, workflow:a.workflow};
+}
+
+/* ---------- Bootstrap real data from backend ---------- */
+async function bootstrapData(){
+  try{
+    const [patients, doctors, appts] = await Promise.all([
+      apiFetch('/patients'), apiFetch('/doctors'), apiFetch('/appointments')
+    ]);
+    DB.patients = patients.map(mapPatient);
+    DB.doctors  = doctors.map(mapDoctor);
+    DB.appointments = appts.map(mapAppt);
+    DB.nextPatId  = (DB.patients.length ? Math.max(...DB.patients.map(p=>p.id)) : 0) + 1;
+    DB.nextApptId = (DB.appointments.length ? Math.max(...DB.appointments.map(a=>a.id)) : 0) + 1;
+    refreshAllViews();
+  }catch(e){ toast('⚠️ تعذر تحميل البيانات: '+e.message,'warn'); }
+}
+
+function refreshAllViews(){
+  const ps=document.getElementById('na-patient');
+  if(ps) ps.innerHTML='<option value="">اختر مريض...</option>'+DB.patients.map(p=>`<option value="${p.id}">${p.name} — ${p.code}</option>`).join('');
+  const ds=document.getElementById('na-doctor');
+  if(ds) ds.innerHTML='<option value="">اختر طبيب...</option>'+DB.doctors.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+  const dEl=document.getElementById('na-date');
+  if(dEl && (!dEl.value || dEl.value < new Date().toISOString().split('T')[0])) dEl.value = new Date().toISOString().split('T')[0];
+
+  if(typeof renderPatients==='function') renderPatients();
+  if(typeof renderDoctors==='function') renderDoctors();
+  if(typeof renderAppointments==='function') renderAppointments();
+  if(typeof renderDashboard==='function') renderDashboard();
+  if(typeof renderReception==='function') renderReception();
+}
+
+/* ---------- Override: Patients ---------- */
+savePatient = async function(){
+  const name=document.getElementById('np-name')?.value.trim();
+  const phone=document.getElementById('np-phone')?.value.trim();
+  if(!name){toast('⚠️ الاسم مطلوب','warn');return;}
+  if(!phone||phone.length<10){toast('⚠️ الموبايل ناقص','warn');return;}
+  const payload = {
+    name, phone,
+    age: document.getElementById('np-age')?.value || null,
+    gender: document.getElementById('np-gender')?.value,
+    bloodType: document.getElementById('np-blood')?.value,
+    address: document.getElementById('np-addr')?.value,
+    history: document.getElementById('np-history')?.value,
+  };
+  try{
+    await apiFetch('/patients', {method:'POST', body:JSON.stringify(payload)});
+    cm('newPatientModal');
+    await bootstrapData();
+    toast('✅ تم إضافة المريض '+name,'good');
+    addLog('booking','تم إضافة مريض جديد: '+name, CURRENT_USER?.name||'الاستقبال');
+  }catch(e){ toast('❌ '+e.message,'err'); }
+};
+
+deletePatient = async function(id){
+  if(!confirm('حذف المريض؟')) return;
+  try{
+    await apiFetch('/patients/'+id, {method:'DELETE'});
+    await bootstrapData();
+    toast('تم الحذف','warn');
+  }catch(e){ toast('❌ '+e.message,'err'); }
+};
+
+/* ---------- Override: Appointments ---------- */
+saveAppt = async function(){
+  const patientId = document.getElementById('na-patient')?.value;
+  const doctorId  = document.getElementById('na-doctor')?.value;
+  const service   = document.getElementById('na-service')?.value;
+  const date      = document.getElementById('na-date')?.value;
+  const time      = document.getElementById('na-time')?.value;
+  const deposit   = document.getElementById('na-dep')?.value;
+  const notes     = document.getElementById('na-notes')?.value;
+  if(!patientId){toast('⚠️ اختر المريض','warn');return;}
+  if(!doctorId){toast('⚠️ اختر الطبيب','warn');return;}
+  if(!date){toast('⚠️ اختر التاريخ','warn');return;}
+  try{
+    await apiFetch('/appointments', {method:'POST', body:JSON.stringify({patientId,doctorId,service,date,time,deposit,notes})});
+    cm('newApptModal');
+    await bootstrapData();
+    toast('✅ تم الحجز وإرسال تأكيد واتساب','good');
+    addLog('booking','موعد جديد تم حجزه', CURRENT_USER?.name||'الاستقبال');
+  }catch(e){ toast('❌ '+e.message,'err'); }
+};
+
+advanceWorkflow = async function(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(!a) return;
+  try{
+    await apiFetch('/appointments/'+id+'/advance', {method:'PATCH'});
+    await bootstrapData();
+    const updated=DB.appointments.find(x=>x.id===id);
+    toast('✅ تم تحديث حالة '+a.patName+(updated?' إلى '+wfLabel(updated.workflow):''),'good');
+    if(updated?.workflow==='done') openRatingModal(a.patName);
+    addLog('edit','تم تغيير حالة '+a.patName, CURRENT_USER?.name||'الاستقبال');
+  }catch(e){ toast('❌ '+e.message,'err'); }
+};
+
+cancelAppt = async function(id){
+  const a=DB.appointments.find(x=>x.id===id);
+  if(!a||!confirm('إلغاء موعد '+a.patName+'؟')) return;
+  try{
+    await apiFetch('/appointments/'+id+'/cancel', {method:'PATCH'});
+    await bootstrapData();
+    toast('تم إلغاء الموعد','warn');
+    addLog('cancel','تم إلغاء موعد '+a.patName, CURRENT_USER?.name||'الاستقبال','red');
+  }catch(e){ toast('❌ '+e.message,'err'); }
+};
+
+/* ---------- Admin: create staff account ---------- */
+async function createStaffAccount(){
+  const name=document.getElementById('um-name')?.value.trim();
+  const username=document.getElementById('um-username')?.value.trim();
+  const password=document.getElementById('um-password')?.value;
+  const role=document.getElementById('um-role')?.value;
+  const msg=document.getElementById('umMsg');
+  msg.textContent='';
+  if(!name||!username||!password){ msg.textContent='⚠️ كل الحقول مطلوبة'; msg.style.color='var(--amber)'; return; }
+  try{
+    await apiFetch('/auth/register', {method:'POST', body:JSON.stringify({name,username,password,role})});
+    msg.textContent='✅ تم إنشاء الحساب بنجاح';
+    msg.style.color='var(--green)';
+    document.getElementById('um-name').value='';
+    document.getElementById('um-username').value='';
+    document.getElementById('um-password').value='';
+    toast('✅ تم إنشاء حساب '+name,'good');
+  }catch(e){ msg.textContent='❌ '+e.message; msg.style.color='var(--red2)'; }
+}
+
+/* ---------- Boot ---------- */
+async function onAuthenticated(){
+  applyRoleUI();
+  await bootstrapData();
+}
+
+(async function initAuth(){
+  if(!AUTH_TOKEN){ return; } // login overlay already visible by default
+  try{
+    const me = await apiFetch('/auth/me');
+    CURRENT_USER = me;
+    localStorage.setItem('sc_user', JSON.stringify(CURRENT_USER));
+    document.getElementById('loginOverlay').classList.remove('on');
+    await onAuthenticated();
+  }catch(e){
+    // token invalid/expired -> stay on login screen
+    doLogoutUI();
+  }
+})();
+</script>
+</body>
+</html>

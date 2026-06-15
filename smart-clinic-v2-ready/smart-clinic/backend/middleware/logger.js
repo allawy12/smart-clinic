@@ -1,0 +1,14 @@
+/**
+ * Smart Clinic — Request Logger Middleware
+ * backend/middleware/logger.js
+ */
+'use strict';
+const logger = require('../utils/logger');
+
+module.exports = (req, res, next) => {
+  const start = Date.now();
+  res.on('finish', () => {
+    logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} - ${Date.now()-start}ms`);
+  });
+  next();
+};

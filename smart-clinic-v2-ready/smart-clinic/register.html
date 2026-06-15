@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>تسجيل مريض جديد — عيادة النيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4f3; --surface:#ffffff; --surface2:#f5f8f7;
+  --border:rgba(26,107,90,.14);
+  --teal:#1a6b5a; --teal2:#2a8a74;
+  --t1:#1a2e2a; --t2:#4a7a6e; --t3:#8aaa9f;
+  --green:#27ae60; --red:#c0392b; --amber:#e8a020;
+  --r:14px; --r2:10px;
+  --shadow:0 8px 30px rgba(15,74,61,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.wrap{max-width:560px;width:100%}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:28px}
+.head{text-align:center;margin-bottom:22px}
+.head .logo{font-size:38px;margin-bottom:6px}
+.head h1{margin:0;font-size:20px;font-weight:900;color:var(--teal)}
+.head p{margin:6px 0 0;font-size:13px;color:var(--t2)}
+.section-title{font-size:13px;font-weight:800;color:var(--teal);margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+.section-title:first-of-type{margin-top:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{margin-bottom:12px}
+.fg label{display:block;font-size:12px;font-weight:700;color:var(--t2);margin-bottom:5px}
+.fi,.fs,.fta{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:var(--r2);background:var(--surface2);font-family:inherit;font-size:13.5px;color:var(--t1);outline:none;transition:border-color .15s}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--teal2)}
+.fta{resize:vertical;min-height:64px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:11px 13px;margin-bottom:14px;cursor:pointer}
+.toggle-row span{font-size:13px;font-weight:700}
+.switch{position:relative;width:42px;height:24px;background:var(--border);border-radius:99px;transition:.2s}
+.switch::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;right:3px;transition:.2s}
+.toggle-row.on .switch{background:var(--teal2)}
+.toggle-row.on .switch::after{right:21px}
+#bookingSection{display:none}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--r2);font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer;transition:.15s}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal2)}
+.btn-primary:disabled{opacity:.6;cursor:default}
+.msg{margin-top:14px;padding:12px 14px;border-radius:var(--r2);font-size:13px;font-weight:700;display:none}
+.msg.ok{display:block;background:rgba(39,174,96,.1);color:var(--green);border:1px solid rgba(39,174,96,.25)}
+.msg.err{display:block;background:rgba(192,57,43,.08);color:var(--red);border:1px solid rgba(192,57,43,.2)}
+.foot{text-align:center;margin-top:16px;font-size:12px;color:var(--t3)}
+.foot a{color:var(--teal2);text-decoration:none;font-weight:700}
+@media (max-width:480px){.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="logo">🏥</div>
+      <h1>عيادة النيل — تسجيل مريض جديد</h1>
+      <p>سجّل بياناتك مرة واحدة، واطلب موعد لو حابب — الفريق الطبي هيشوف بياناتك فورًا</p>
+    </div>
+
+    <form id="regForm">
+      <div class="section-title">👤 البيانات الأساسية</div>
+      <div class="fg"><label>الاسم الكامل *</label><input class="fi" id="r-name" placeholder="مثال: محمد أحمد علي" required></div>
+      <div class="fg"><label>رقم الموبايل *</label><input class="fi" id="r-phone" type="tel" placeholder="01xxxxxxxxx" required></div>
+      <div class="g2">
+        <div class="fg"><label>السن</label><input class="fi" id="r-age" type="number" min="0" max="120"></div>
+        <div class="fg"><label>النوع</label>
+          <select class="fs" id="r-gender"><option value="ذكر">ذكر</option><option value="أنثى">أنثى</option></select>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="fg"><label>فصيلة الدم</label>
+          <select class="fs" id="r-blood">
+            <option value="">— غير معروف —</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="fg"><label>العنوان</label><input class="fi" id="r-address" placeholder="المدينة — الحي"></div>
+      </div>
+      <div class="fg"><label>تاريخ مرضي / حساسيات (اختياري)</label><textarea class="fta" id="r-history" placeholder="أمراض مزمنة، حساسيات، عمليات سابقة..."></textarea></div>
+
+      <div class="toggle-row" id="bookToggle" onclick="toggleBooking()">
+        <span>📅 عايز تحجز موعد كمان دلوقتي؟</span>
+        <div class="switch"></div>
+      </div>
+
+      <div id="bookingSection">
+        <div class="section-title">📅 الموعد المطلوب</div>
+        <div class="fg"><label>اختر الطبيب</label>
+          <select class="fs" id="r-doctor"><option value="">جاري التحميل...</option></select>
+        </div>
+        <div class="g2">
+          <div class="fg"><label>التاريخ</label><input class="fi" id="r-date" type="date"></div>
+          <div class="fg"><label>الوقت</label><input class="fi" id="r-time" type="time" value="10:00"></div>
+        </div>
+        <div class="fg"><label>سبب الزيارة / الخدمة المطلوبة</label><input class="fi" id="r-service" placeholder="مثال: كشف عام، تحليل دم..."></div>
+      </div>
+
+      <button class="btn btn-primary" type="submit" id="submitBtn">✅ تسجيل</button>
+      <div class="msg" id="msgBox"></div>
+    </form>
+
+    <div class="foot">عضو فريق العيادة؟ <a href="/clinic-ultimate.html">دخول الموظفين من هنا</a></div>
+  </div>
+</div>
+
+<script>
+const API_BASE = window.location.origin + '/api';
+
+function toggleBooking(){
+  const row = document.getElementById('bookToggle');
+  const sec = document.getElementById('bookingSection');
+  row.classList.toggle('on');
+  const show = row.classList.contains('on');
+  sec.style.display = show ? 'block' : 'none';
+}
+
+// تاريخ افتراضي = بكره
+(function(){
+  const d = new Date(); d.setDate(d.getDate()+1);
+  document.getElementById('r-date').value = d.toISOString().split('T')[0];
+})();
+
+// تحميل قائمة الأطباء
+fetch(API_BASE + '/public/doctors')
+  .then(r=>r.json())
+  .then(res=>{
+    const sel = document.getElementById('r-doctor');
+    sel.innerHTML = '<option value="">— اختر طبيب —</option>' +
+      (res.data||[]).map(d=>`<option value="${d.id}">${d.name} — ${d.specialty||''}</option>`).join('');
+  })
+  .catch(()=>{ document.getElementById('r-doctor').innerHTML = '<option value="">تعذر تحميل الأطباء</option>'; });
+
+document.getElementById('regForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const msg = document.getElementById('msgBox');
+  const btn = document.getElementById('submitBtn');
+  msg.className = 'msg'; msg.textContent='';
+
+  const name  = document.getElementById('r-name').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  if(!name || !phone){ msg.className='msg err'; msg.textContent='⚠️ الاسم ورقم الموبايل مطلوبين'; return; }
+  if(!/^01[0-9]{9}$/.test(phone)){ msg.className='msg err'; msg.textContent='⚠️ رقم الموبايل غير صحيح (لازم يبدأ بـ 01 ويكون 11 رقم)'; return; }
+
+  const payload = {
+    name, phone,
+    age: document.getElementById('r-age').value || null,
+    gender: document.getElementById('r-gender').value,
+    bloodType: document.getElementById('r-blood').value,
+    address: document.getElementById('r-address').value.trim(),
+    history: document.getElementById('r-history').value.trim(),
+  };
+
+  if(document.getElementById('bookToggle').classList.contains('on')){
+    const doctorId = document.getElementById('r-doctor').value;
+    if(doctorId){
+      payload.doctorId = doctorId;
+      payload.date = document.getElementById('r-date').value;
+      payload.time = document.getElementById('r-time').value;
+      payload.service = document.getElementById('r-service').value.trim();
+    }
+  }
+
+  btn.disabled = true; btn.textContent = 'جاري التسجيل...';
+  try{
+    const r = await fetch(API_BASE + '/public/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const res = await r.json();
+    if(!r.ok || !res.success){
+      msg.className='msg err'; msg.textContent = '❌ ' + (res.message || 'حدث خطأ، حاول مرة أخرى');
+      btn.disabled=false; btn.textContent='✅ تسجيل';
+      return;
+    }
+    const code = res.data?.patient?.code || '';
+    let text = `✅ تم التسجيل بنجاح! كود المريض: ${code}`;
+    if(res.data?.appointment) text += ' — وتم تسجيل طلب الموعد، هيتم التواصل معك لتأكيده.';
+    msg.className='msg ok'; msg.textContent = text;
+    document.getElementById('regForm').reset();
+    document.getElementById('bookToggle').classList.remove('on');
+    document.getElementById('bookingSection').style.display='none';
+    btn.disabled=false; btn.textContent='✅ تسجيل';
+  }catch(err){
+    msg.className='msg err'; msg.textContent='❌ تعذر الاتصال بالسيرفر، حاول مرة أخرى';
+    btn.disabled=false; btn.textContent='✅ تسجيل';
+  }
+});
+</script>
+</body>
+</html>
